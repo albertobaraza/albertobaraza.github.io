@@ -1,8 +1,8 @@
 {
   "bling-bling": [["TypeScript",76.07],["JavaScript",14.4],["CSS",4.87],["Shell",3.33],["HTML",1],["Dockerfile",0.34]],
-  "build-your-story": [["TypeScript",66.2],["JavaScript",23.32],["Shell",5.05],["HTML",2.61],["CSS",1.74],["Dockerfile",0.71],["XSLT",0.38]],
+  "build-your-story": [["TypeScript",66.19],["JavaScript",23.32],["Shell",5.05],["HTML",2.61],["CSS",1.74],["Dockerfile",0.71],["XSLT",0.38]],
   "flash-back": [["TypeScript",72.13],["JavaScript",17.69],["Shell",8.41],["Dockerfile",0.67],["HTML",0.52],["Python",0.48],["CSS",0.1]],
-  "goblin-street": [["TypeScript",88.1],["Shell",4.07],["CSS",3.67],["JavaScript",3.01],["HTML",0.97],["Dockerfile",0.18]],
+  "goblin-street": [["TypeScript",87.12],["Shell",4.36],["CSS",3.53],["JavaScript",2.89],["HTML",1.92],["Dockerfile",0.19]],
   "tapeo-dev": [["TypeScript",44.43],["JavaScript",26.66],["Astro",11.86],["CSS",9.01],["MDX",5.04],["Shell",1.97],["Dockerfile",0.85],["HTML",0.18]],
   "whack-a-mole": [["JavaScript",84.61],["CSS",6.17],["Shell",5.25],["HTML",3.14],["Dockerfile",0.83]],
   "what-the-bill": [["TypeScript",74.71],["JavaScript",15.44],["CSS",5.69],["Shell",3],["HTML",0.98],["Dockerfile",0.18]]
