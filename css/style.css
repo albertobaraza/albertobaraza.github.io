@@ -1277,56 +1277,42 @@ html.slide-hero .hero__avatar--linkedin {
   animation-fill-mode: both;
 }
 
-/* arriving on Projects: GitHub comes to the front, LinkedIn tucks behind it */
+/* The one that comes to the front (GitHub arriving on Projects, LinkedIn arriving on Experience)
+   is drawn over the other from half way */
 html:has(body.home)::view-transition-group(site-avatar-github) {
   animation-name: -ua-view-transition-group-anim-site-avatar-github, avatar-order-to-front;
-}
-
-html:has(body.home)::view-transition-image-pair(site-avatar-github) {
-  animation-name: avatar-github-to-front;
 }
 
 html:has(body.home)::view-transition-group(site-avatar-linkedin) {
   animation-name: -ua-view-transition-group-anim-site-avatar-linkedin, avatar-order-to-back;
 }
 
-html:has(body.home)::view-transition-image-pair(site-avatar-linkedin) {
-  animation-name: avatar-linkedin-to-back;
-}
-
-/* arriving on Experience: LinkedIn comes to the front, GitHub tucks behind it */
 html:not(:has(body.home))::view-transition-group(site-avatar-linkedin) {
   animation-name: -ua-view-transition-group-anim-site-avatar-linkedin, avatar-order-to-front;
-}
-
-html:not(:has(body.home))::view-transition-image-pair(site-avatar-linkedin) {
-  animation-name: avatar-linkedin-to-front;
 }
 
 html:not(:has(body.home))::view-transition-group(site-avatar-github) {
   animation-name: -ua-view-transition-group-anim-site-avatar-github, avatar-order-to-back;
 }
 
-html:not(:has(body.home))::view-transition-image-pair(site-avatar-github) {
-  animation-name: avatar-github-to-back;
+/* Half way, each picture is a little further out to its own side (GitHub left, LinkedIn right),
+   the one coming forward a touch bigger and the one going back a touch smaller */
+::view-transition-image-pair(site-avatar-github),
+::view-transition-image-pair(site-avatar-linkedin) {
+  animation-name: avatar-ease-apart;
 }
 
-/* half way: GitHub (left) a little further left, LinkedIn (right) a little further right, the one
-   coming forward a touch bigger and the one going back a touch smaller */
-@keyframes avatar-github-to-front {
-  50% { translate: calc(var(--avatar) * -0.12) 0; scale: 1.06; }
-}
+::view-transition-image-pair(site-avatar-github) { --side: -1; }
+::view-transition-image-pair(site-avatar-linkedin) { --side: 1; }
 
-@keyframes avatar-github-to-back {
-  50% { translate: calc(var(--avatar) * -0.12) 0; scale: 0.94; }
-}
+html:has(body.home)::view-transition-image-pair(site-avatar-github),
+html:not(:has(body.home))::view-transition-image-pair(site-avatar-linkedin) { --to-scale: 1.06; }
 
-@keyframes avatar-linkedin-to-front {
-  50% { translate: calc(var(--avatar) * 0.12) 0; scale: 1.06; }
-}
+html:has(body.home)::view-transition-image-pair(site-avatar-linkedin),
+html:not(:has(body.home))::view-transition-image-pair(site-avatar-github) { --to-scale: 0.94; }
 
-@keyframes avatar-linkedin-to-back {
-  50% { translate: calc(var(--avatar) * 0.12) 0; scale: 0.94; }
+@keyframes avatar-ease-apart {
+  50% { translate: calc(var(--avatar) * 0.12 * var(--side)) 0; scale: var(--to-scale); }
 }
 
 @keyframes avatar-order-to-front {
