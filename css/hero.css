@@ -45,15 +45,15 @@
   inset: 0;
   /* Fade out at the bottom so the glow never ends in a visible edge. This mask is on the glow itself
      and not on the box that clips it: with it on the box, the page slide (style.css) sometimes
-     showed nothing at all for the first half of the slide in Chromium. Same look: the mask is applied
-     after the blur either way, and the glow only drifts a few percent. */
+     showed nothing at all for the first half of the slide in Chromium. The glow only drifts a few
+     percent, so the mask may move with it. No blur filter: the gradients are already soft, and a
+     40px blur over the whole hero changed almost nothing you could see but cost a full-size pass. */
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
   mask-image: linear-gradient(to bottom, #000 62%, transparent);
   background:
     radial-gradient(circle at 22% 40%, rgba(251, 191, 36, 0.2), transparent 52%),
     radial-gradient(circle at 80% 60%, rgba(217, 119, 6, 0.15), transparent 50%),
     radial-gradient(circle at 58% 14%, rgba(251, 146, 60, 0.11), transparent 42%);
-  filter: blur(40px);
   opacity: var(--hero-glow-opacity);
   animation: heroGlowDrift 16s ease-in-out infinite alternate;
 }
