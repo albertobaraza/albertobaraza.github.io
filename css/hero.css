@@ -427,13 +427,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero__glow,
-  .hero__orbit i {
-    animation: none;
-  }
+.motion-off .hero__glow,
+.motion-off .hero__orbit i {
+  animation: none;
+}
 
-  .btn {
-    transition: none;
-  }
+.motion-off .btn {
+  transition: none;
 }

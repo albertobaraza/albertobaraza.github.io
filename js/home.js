@@ -1,6 +1,6 @@
 // Home page: pointer-lit grid, the flow (pipeline) through the page and the project stations.
 // Every project is one kind of station, whether it is written in index.html or comes from GitHub,
-// and shows its latest release. Uses `reducedMotion` from main.js.
+// and shows its latest release. Uses `motionOff` and the helpers from main.js.
 
 const homeMain = document.querySelector(".home-main");
 
@@ -9,7 +9,8 @@ const homeMain = document.querySelector(".home-main");
 // ---------------------------------------------------------------------------
 const homeBg = document.querySelector(".home-bg");
 
-if (homeBg && !reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+// (hidden by CSS while the motion is off)
+if (homeBg && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   let px = 0;
   let py = 0;
   const paint = perFrame(() => {
@@ -87,7 +88,7 @@ const flow = (() => {
   const update = () => {
     if (!total) return;
     let p = 1;
-    if (!reducedMotion) {
+    if (!motionOff()) {
       // The line is drawn down to a reference line 62% of the way down the viewport. Over the last
       // stretch of the page that line slides down to the viewport's bottom edge, so the closing pin
       // (which sits above a short footer) is always reached when you scroll to the end.
@@ -180,66 +181,69 @@ const flow = (() => {
   // fixed length, never on how much of it is drawn, so scrolling can't make them restart: it only
   // changes where they are visible. They fade out at the tip of the drawn line and fade back in
   // when scrolling draws more of it. Several are spread along the path so one is usually in view.
-  // The loop only runs while the flow is on screen.
-  if (!reducedMotion) {
-    const started = performance.now();
-    const SPEED = 0.2; // px per ms
-    const FADE = 70; // px over which a pulse fades in / out
-    const beams = [];
-    const shownOpacity = new WeakMap(); // beam -> the opacity it was last given, so it's only written on change
+  // The loop only runs while the flow is on screen and the motion is on (CSS hides the pulses when
+  // it's off).
+  const started = performance.now();
+  const SPEED = 0.2; // px per ms
+  const FADE = 70; // px over which a pulse fades in / out
+  const beams = [];
+  const shownOpacity = new WeakMap(); // beam -> the opacity it was last given, so it's only written on change
 
-    const syncBeams = () => {
-      const wanted = Math.max(1, Math.ceil(total / BEAM_SPACING));
-      while (beams.length < wanted) {
-        const beam = beams.length ? beamTemplate.cloneNode() : beamTemplate;
-        if (beams.length) svg.appendChild(beam);
-        beams.push(beam);
-      }
-      while (beams.length > wanted) {
-        const beam = beams.pop();
-        if (beam !== beamTemplate) beam.remove();
-      }
-    };
-
-    const tick = (now) => {
-      if (total) {
-        syncBeams();
-        const cycle = beams.length * BEAM_SPACING; // >= total; beams past the end are just hidden
-        const travelled = (now - started) * SPEED;
-        beams.forEach((beam, i) => {
-          const at = (travelled + i * BEAM_SPACING) % cycle;
-          let opacity = 0;
-          if (at <= drawn) {
-            const point = traceAt("at", at);
-            beam.setAttribute("cx", point.x.toFixed(1));
-            beam.setAttribute("cy", point.y.toFixed(1));
-            opacity = clamp(Math.min(at, drawn - at) / FADE, 0, 1);
-          }
-          if (shownOpacity.get(beam) !== opacity) {
-            beam.style.opacity = String(opacity);
-            shownOpacity.set(beam, opacity);
-          }
-        });
-      }
-      if (onScreen) requestAnimationFrame(tick);
-      else running = false;
-    };
-
-    let onScreen = true;
-    let running = false;
-    const run = () => {
-      if (running || !onScreen) return;
-      running = true;
-      requestAnimationFrame(tick);
-    };
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver((entries) => {
-        onScreen = entries[entries.length - 1].isIntersecting; // the latest, if several queued up
-        run();
-      }).observe(svg);
+  const syncBeams = () => {
+    const wanted = Math.max(1, Math.ceil(total / BEAM_SPACING));
+    while (beams.length < wanted) {
+      const beam = beams.length ? beamTemplate.cloneNode() : beamTemplate;
+      if (beams.length) svg.appendChild(beam);
+      beams.push(beam);
     }
-    run();
+    while (beams.length > wanted) {
+      const beam = beams.pop();
+      if (beam !== beamTemplate) beam.remove();
+    }
+  };
+
+  const tick = (now) => {
+    if (total) {
+      syncBeams();
+      const cycle = beams.length * BEAM_SPACING; // >= total; beams past the end are just hidden
+      const travelled = (now - started) * SPEED;
+      beams.forEach((beam, i) => {
+        const at = (travelled + i * BEAM_SPACING) % cycle;
+        let opacity = 0;
+        if (at <= drawn) {
+          const point = traceAt("at", at);
+          beam.setAttribute("cx", point.x.toFixed(1));
+          beam.setAttribute("cy", point.y.toFixed(1));
+          opacity = clamp(Math.min(at, drawn - at) / FADE, 0, 1);
+        }
+        if (shownOpacity.get(beam) !== opacity) {
+          beam.style.opacity = String(opacity);
+          shownOpacity.set(beam, opacity);
+        }
+      });
+    }
+    if (onScreen && !motionOff()) requestAnimationFrame(tick);
+    else running = false;
+  };
+
+  let onScreen = true;
+  let running = false;
+  const run = () => {
+    if (running || !onScreen || motionOff()) return;
+    running = true;
+    requestAnimationFrame(tick);
+  };
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting; // the latest, if several queued up
+      run();
+    }).observe(svg);
   }
+  run();
+  document.addEventListener("motionchange", () => {
+    update();
+    run();
+  });
 
   return { rebuild };
 })();

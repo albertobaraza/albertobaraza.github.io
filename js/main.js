@@ -44,7 +44,10 @@ if (visitCountEl && goatCounterScript) {
   document.addEventListener("langchange", showVisits);
 }
 
+// The system asks for less motion. What actually decides whether things move is motionOff(): this,
+// or the switch by the hanging nav (nav.js), which fires "motionchange" on document when it flips.
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motionOff = () => document.documentElement.classList.contains("motion-off");
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -86,7 +89,7 @@ const fetchJson = (url, options = {}) =>
 // back anything else the element animates later.
 const REVEAL_STAGGER_MS = 80;
 const revealObserver =
-  reducedMotion || !("IntersectionObserver" in window)
+  motionOff() || !("IntersectionObserver" in window)
     ? null
     : new IntersectionObserver(
         (entries) => {
@@ -155,15 +158,14 @@ themeButtons.forEach((btn) => {
 
 // The sideways slide between Projects and Experience is plain CSS (see "Page-to-page slide" in
 // style.css). Two cases should not play it: a link to the page you are already on (it would slide
-// the same page past itself), and when motion is switched off, which nav.js shows as
-// `nav-still` (that also covers a system that asks for reduced motion). Otherwise this also says
+// the same page past itself), and when motion is off (motionOff). Otherwise this also says
 // whether the name stays still (see the end of "Page-to-page slide" in style.css).
 window.addEventListener("pageswap", (event) => {
   if (!event.viewTransition) return;
   try {
     const pageOf = (url) => (/\/experience(\.html)?$/.test(new URL(url).pathname) ? "experience" : "projects");
     const samePage = event.activation && pageOf(event.activation.entry.url) === pageOf(location.href);
-    if (samePage || document.documentElement.classList.contains("nav-still")) {
+    if (samePage || motionOff()) {
       event.viewTransition.skipTransition();
       return;
     }

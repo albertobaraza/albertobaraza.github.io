@@ -246,7 +246,7 @@ a:hover {
 
 /* Still ropes (the motion switched off, or reduced motion asked for): a finger on a tag is just a
    finger on a link, so it must still be able to scroll the page */
-.nav-still .hang {
+.motion-off .hang {
   touch-action: auto;
 }
 
@@ -1103,31 +1103,29 @@ main {
   transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* Motion off: the head script sets html.motion-off when the system asks for reduced motion or the
+   switch by the hanging nav is off (nav.js changes it), and every animation answers to it. Without
+   JS, the <noscript> styles in both pages stop the animations for reduced motion instead. */
+.motion-off {
+  scroll-behavior: auto;
   /* A pressed control still changes colour, but doesn't dip */
-  :root {
-    --press: 1;
-    --press-icon: 1;
-  }
+  --press: 1;
+  --press-icon: 1;
+}
 
-  .reveal {
-    transition: none;
-    opacity: 1;
-    transform: none;
-  }
+.motion-off .reveal {
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
 
-  .pipeline__beam {
-    animation: none;
-    opacity: 0;
-  }
+.motion-off .pipeline__beam {
+  animation: none;
+  opacity: 0;
+}
 
-  .timeline__item.is-jumped {
-    animation: none;
-  }
-
-  html {
-    scroll-behavior: auto;
-  }
+.motion-off .timeline__item.is-jumped {
+  animation: none;
 }
 
 /* Page-to-page slide. Projects and Experience are two halves of one canvas: Projects on the left,

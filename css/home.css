@@ -728,32 +728,32 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .station__orbit {
-    animation: none;
-  }
+/* Motion off (html.motion-off, see style.css): nothing here moves, the duck included */
+.motion-off .station__orbit,
+.motion-off .journey__map.is-loading .station--project .station__icon,
+.motion-off .journey__map.is-loading .station--project .station__body::before,
+.motion-off .journey__map.is-loading .station--project .station__body::after,
+.motion-off .station--project .station__icon > :not(.station__orbit),
+.motion-off .station--project .station__body > *,
+.motion-off .peel.is-open .peel__hop,
+.motion-off .peel.is-open .peel__sway {
+  animation: none;
+}
 
-  .station__icon,
-  .station:active .station__icon,
-  .station__thumb,
-  .station__icon::before,
-  .station__langs,
-  .station__langs-list li::before,
-  .station--langs[data-chart-over] .station__body > * {
-    transition: none;
-  }
+.motion-off .station__icon,
+.motion-off .station:active .station__icon,
+.motion-off .station__thumb,
+.motion-off .station__icon::before,
+.motion-off .station__langs,
+.motion-off .station__langs-list li::before,
+.motion-off .station--langs[data-chart-over] .station__body > *,
+.motion-off .peel__say {
+  transition: none;
+}
 
-  .journey__map.is-loading .station--project .station__icon,
-  .journey__map.is-loading .station--project .station__body::before,
-  .journey__map.is-loading .station--project .station__body::after,
-  .station--project .station__icon > :not(.station__orbit),
-  .station--project .station__body > * {
-    animation: none;
-  }
-
-  .home-bg::after {
-    display: none;
-  }
+.motion-off .home-bg::after,
+.motion-off .flow__beam {
+  display: none;
 }
 
 /* Easter egg: a duck hides under the very last corner of the page (duck.js). The box is anchored to
@@ -893,17 +893,4 @@ body.home {
 .peel__say.is-shown.is-quiet {
   opacity: 0;
   transition: opacity 1.2s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .peel__say {
-    transition: none;
-  }
-}
-
-/* The switch that turns the swinging off turns this off too. nav.js also sets it for reduced
-   motion, and the duck only opens with JS, so this covers that case as well. */
-.nav-still .peel.is-open .peel__hop,
-.nav-still .peel.is-open .peel__sway {
-  animation: none;
 }

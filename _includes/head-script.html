@@ -3,10 +3,18 @@
     // Storage can be blocked (strict privacy settings make it throw): then use the defaults
     var stored = null;
     var lang = null;
+    var motion = null;
     try {
       stored = localStorage.getItem("theme");
       lang = localStorage.getItem("lang");
+      motion = localStorage.getItem("nav-motion");
     } catch (e) {}
+
+    // Motion off, before anything moves: the system asks for less motion, or the switch by the
+    // hanging nav was turned off (nav.js). Every animation on the site answers to this one class.
+    if (motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("motion-off");
+    }
 
     if (stored === "light" || stored === "dark") {
       document.documentElement.setAttribute("data-theme", stored);

@@ -14,6 +14,7 @@
   <!-- The hero's handwritten note uses it above the fold: fetched now, not once the CSS is read -->
   <link rel="preload" href="assets/fonts/caveat-600.woff2" as="font" type="font/woff2" crossorigin>
   <noscript><style>
+    @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
     @media (max-width: 600px) {
       .pipeline{flex-direction:column-reverse;align-items:center;max-width:none;overflow-x:visible;padding:0.25rem 0;}
       .pipeline__link{width:2px;height:28px;flex:0 0 auto;min-width:0;}

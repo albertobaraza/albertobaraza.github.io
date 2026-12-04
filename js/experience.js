@@ -1,5 +1,4 @@
-// Experience page: timeline, career pipeline and stack filter. Uses
-// `reducedMotion` from main.js.
+// Experience page: timeline, career pipeline and stack filter. Uses `motionOff` from main.js.
 
 // Collapsible timeline entries
 document.querySelectorAll(".timeline__toggle").forEach((btn) => {
@@ -24,7 +23,7 @@ document.querySelectorAll(".pipeline__node[data-target]").forEach((node) => {
 
     if (cancelPendingHighlight) cancelPendingHighlight();
 
-    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    target.scrollIntoView({ behavior: motionOff() ? "auto" : "smooth", block: "center" });
 
     const toggle = target.querySelector('.timeline__toggle[aria-expanded="false"]');
     if (toggle) toggle.click();
@@ -35,7 +34,7 @@ document.querySelectorAll(".pipeline__node[data-target]").forEach((node) => {
       target.classList.add("is-jumped");
     };
 
-    if (reducedMotion) {
+    if (motionOff()) {
       highlight();
       return;
     }

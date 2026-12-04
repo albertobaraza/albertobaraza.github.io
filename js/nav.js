@@ -10,9 +10,9 @@
 // pulling it past the rope's length: the rope is elastic, so it stretches against growing
 // resistance and, once released, springs back and bounces. A control that has stopped moving goes
 // to sleep so an idle page costs nothing. On a phone or tablet, tilting the device tilts "down" for
-// the ropes, so the controls hang along it. Uses `reducedMotion` from main.js: with reduced motion
-// the ropes are drawn once, straight, and nothing moves. A small floating switch (made here) lets
-// anyone else turn the motion off too, and the choice is remembered.
+// the ropes, so the controls hang along it. With the motion off (motionOff in main.js: reduced
+// motion asked for, or the small floating switch made here) the ropes are drawn once, straight, and
+// nothing moves. The switch turns the motion of the whole site off, and the choice is remembered.
 (() => {
   const nav = document.querySelector(".nav");
   const svg = nav && nav.querySelector(".nav__ropes");
@@ -67,13 +67,10 @@
 
   // Whether the controls may move at all. The system's "reduce motion" setting always wins; apart
   // from that, the floating switch below turns it off and on, and the choice is kept in the browser
-  // so it carries over from page to page.
+  // (the head script reads it before the first paint) so it carries over from page to page.
   const MOTION_KEY = "nav-motion";
-  let motionOn = true;
-  try {
-    motionOn = localStorage.getItem(MOTION_KEY) !== "off";
-  } catch (err) { /* storage blocked: motion stays on, and just isn't remembered */ }
-  const isStill = () => reducedMotion || !motionOn;
+  let motionOn = !motionOff(); // what the switch shows (only made when the system allows motion)
+  const isStill = motionOff;
   let tilt = 0; // how far "down" leans from straight down on the screen, in radians (positive: to the right)
   let tiltTarget = 0; // where the sensors say it should be; tilt eases towards it
   let gravX = 0; // gravity per substep, split along the screen; straight down unless the device is tilted
@@ -673,7 +670,8 @@
       if (on) localStorage.removeItem(MOTION_KEY);
       else localStorage.setItem(MOTION_KEY, "off");
     } catch (err) { /* not remembered, but it still works for this visit */ }
-    document.documentElement.classList.toggle("nav-still", isStill());
+    document.documentElement.classList.toggle("motion-off", !on || reducedMotion);
+    document.dispatchEvent(new CustomEvent("motionchange"));
 
     if (!on) {
       // stop everything that moves, and forget what was pushing it
@@ -740,7 +738,6 @@
   document.addEventListener("langchange", rebuild);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
 
-  document.documentElement.classList.toggle("nav-still", isStill());
   if (!reducedMotion) makeSwitch();
   build();
 

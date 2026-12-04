@@ -19,8 +19,8 @@
 // Released, it is a damped spring back to where it was resting, so it overshoots and bounces; a
 // quick flick can carry it past the point where it locks. The tip is kept as a distance `r` from the
 // corner and an angle `th` (not as s and t), so a fold never degenerates when the pull is nearly
-// along one edge. When the switch in the nav has turned the motion off (`html.nav-still`, which a
-// system asking for reduced motion sets too) the pull is still yours to make, but nothing bounces,
+// along one edge. When the motion is off (motionOff in main.js: the switch by the nav, or
+// a system asking for reduced motion) the pull is still yours to make, but nothing bounces,
 // hops or sways: the flap follows exactly, goes back at once, and is in its final fold at once.
 (() => {
   const root = document.getElementById("peel");
@@ -59,7 +59,7 @@
   const R_CURL = CURL * Math.SQRT2; // tip distance of the resting dog-ear (legs = r * 0.707 at 45 degrees)
   const R_FINAL = FINAL * Math.SQRT2; // and of the final fold
 
-  const still = () => document.documentElement.classList.contains("nav-still");
+  const still = motionOff;
   const canHover = window.matchMedia("(hover: hover)");
 
   // The rays behind the duck, all coming from the corner (static: drawn once)
