@@ -1,3 +1,6 @@
+---
+# Jekyll (GitHub Pages) fills in the {% include %}s from _includes/
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -15,57 +18,13 @@
     .reveal{opacity:1!important;transform:none!important;}
   </style></noscript>
   <script>
-    (function () {
-      // About, Experience and Stack moved to their own page; keep old
-      // single-page links (e.g. /#experience, /#exp-glovo-1) working.
-      if (/^#(about|experience|stack|exp-[\w-]+)$/.test(location.hash)) {
-        location.replace("experience.html" + location.hash);
-        return;
-      }
-
-      // Storage can be blocked (strict privacy settings make it throw): then use the defaults
-      var stored = null;
-      var lang = null;
-      try {
-        stored = localStorage.getItem("theme");
-        lang = localStorage.getItem("lang");
-      } catch (e) {}
-
-      if (stored === "light" || stored === "dark") {
-        document.documentElement.setAttribute("data-theme", stored);
-      }
-
-      if (lang !== "en" && lang !== "es") {
-        var nav = (navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
-        lang = nav.indexOf("es") === 0 ? "es" : "en";
-      }
-      document.documentElement.setAttribute("lang", lang);
-
-      // The clock for the hero's orbit rings (see hero.css): they turn on it, so the next page's
-      // rings carry on from where this page's were. 4620 s is the common multiple of their periods.
-      document.documentElement.style.setProperty("--orbit-t", String((Date.now() / 1000) % 4620));
-
-      // The page we came from leaves a note (main.js) when it is sliding to this one. Read it here,
-      // before the first paint: the name stays still if the note says so (see the end of "Page-to-page
-      // slide" in style.css), and the first paint waits for the page's scripts (the marker at the end
-      // of the body is after them). Without that the slide would start from the bare markup: hanging
-      // tags straight, nothing highlighted, until the scripts ran a moment later. Only for a slide, so
-      // a normal visit isn't held back at all. (Browsers that don't know "expect" just skip the wait.)
-      try {
-        var note = (sessionStorage.getItem("slide-note") || "").split(":");
-        sessionStorage.removeItem("slide-note");
-        if (note[0] && Date.now() - Number(note[0]) < 5000) {
-          document.documentElement.classList.add("slide-in");
-          if (note[1] === "hero") document.documentElement.classList.add("slide-hero");
-          var wait = document.createElement("link");
-          wait.rel = "expect";
-          wait.href = "#page-end";
-          wait.setAttribute("blocking", "render");
-          document.head.appendChild(wait);
-        }
-      } catch (e) {}
-    })();
+    // About, Experience and Stack moved to their own page; keep old
+    // single-page links (e.g. /#experience, /#exp-glovo-1) working.
+    if (/^#(about|experience|stack|exp-[\w-]+)$/.test(location.hash)) {
+      location.replace("experience.html" + location.hash);
+    }
   </script>
+  {% include head-script.html %}
   <script data-goatcounter="https://albertobaraza.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -73,43 +32,7 @@
   <!-- Fixed dot grid; a second, accent-colored layer is revealed around the pointer. -->
   <div class="home-bg" aria-hidden="true"></div>
 
-  <header class="nav">
-    <svg class="nav__ropes" aria-hidden="true" focusable="false"></svg>
-    <div class="nav__right">
-      <a class="nav-tag nav-coffee hang hang--coffee" href="https://buymeacoffee.com/albertoww0y" target="_blank" rel="noopener noreferrer" data-i18n-aria="coffee-label" aria-label="Buy me a coffee (opens in a new tab)">
-        <svg class="coffee-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2"/><path d="M12 3v2"/></svg>
-        <span data-i18n="coffee-short">Buy me a coffee</span>
-      </a>
-      <nav class="nav__links" aria-label="Pages">
-        <a href="index.html" class="nav-tag hang hang--page" data-i18n="nav-projects" aria-current="page">Projects</a>
-        <a href="experience.html" class="nav-tag hang hang--page" data-i18n="nav-experience">Experience</a>
-        <a class="nav-tag nav-coffee hang hang--coffee-compact" href="https://buymeacoffee.com/albertoww0y" target="_blank" rel="noopener noreferrer" data-i18n-aria="coffee-label" aria-label="Buy me a coffee (opens in a new tab)">
-          <svg class="coffee-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2"/><path d="M12 3v2"/></svg>
-        </a>
-      </nav>
-      <div class="nav__toggles">
-        <div class="hang hang--lang">
-          <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language">
-            <button type="button" class="lang-toggle__btn" data-lang="en" aria-label="English" title="English">EN</button>
-            <button type="button" class="lang-toggle__btn" data-lang="es" aria-label="Español" title="Español">ES</button>
-          </div>
-        </div>
-        <div class="hang hang--theme">
-          <div class="theme-toggle" id="theme-toggle" role="group" aria-label="Theme">
-            <button type="button" class="theme-toggle__btn" data-theme-value="light" data-i18n-aria="theme-light" title="Light theme">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-            </button>
-            <button type="button" class="theme-toggle__btn" data-theme-value="dark" data-i18n-aria="theme-dark" title="Dark theme">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
-            </button>
-            <button type="button" class="theme-toggle__btn" data-theme-value="system" data-i18n-aria="theme-system" title="System theme">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
+  {% include nav.html current="projects" %}
 
   <main class="home-main">
     <!-- The pipeline: drawn by home.js through the hero pin, every project icon and the closing pin. -->
@@ -252,19 +175,7 @@
     <span class="flow-pin journey__pin" aria-hidden="true"></span>
   </main>
 
-  <footer id="contact" class="footer">
-    <p data-i18n="footer-cta">Let's get to work.</p>
-    <div class="footer__links">
-      <a href="https://github.com/albertobaraza" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.linkedin.com/in/alberto-baraza-barnes" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="footer__coffee" href="https://buymeacoffee.com/albertoww0y" target="_blank" rel="noopener noreferrer" data-i18n-aria="coffee-label" aria-label="Buy me a coffee (opens in a new tab)">
-        <svg class="coffee-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2"/><path d="M12 3v2"/></svg>
-        <span data-i18n="coffee-short">Buy me a coffee</span>
-      </a>
-    </div>
-    <p class="footer__copy">© <span id="year"></span> Alberto Baraza</p>
-    <p class="footer__count" id="visit-count" hidden></p>
-  </footer>
+  {% include footer.html %}
 
   <!-- Easter egg: the very last corner of the page peels off, and a duck is hiding under it (js/duck.js). It stays folded over once pulled.
        Everything is drawn in a 310 x 310 box whose bottom-right corner is the page's corner. -->
