@@ -304,11 +304,6 @@
   text-decoration: none;
 }
 
-.btn:active {
-  scale: var(--press);
-  --press-time: 0.09s; /* dips quickly, springs back slowly */
-}
-
 .btn__arrow {
   display: inline-block;
   transition: transform 0.2s ease;

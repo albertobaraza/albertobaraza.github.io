@@ -68,6 +68,13 @@ a:hover {
   text-decoration: underline;
 }
 
+/* Pressed, these controls dip quickly and spring back slowly. Each one lists
+   `scale var(--press-time, 0.4s) var(--spring)` in its own transition. */
+:is(.btn, .chip, .pipeline__node, .timeline__toggle, .motion-toggle, .footer__links .footer__coffee):active {
+  scale: var(--press);
+  --press-time: 0.09s;
+}
+
 /* Nav: there is no bar. Every control hangs from the top edge of the window on its own rope.
    nav.js simulates the ropes (and moves the controls); without JS the ropes are plain CSS lines
    and the controls just hang still. The controls are ordinary links and buttons either way. */
@@ -309,11 +316,6 @@ a:hover {
   outline-offset: 2px;
 }
 
-.motion-toggle:active {
-  scale: var(--press);
-  --press-time: 0.09s;
-}
-
 @media print {
   .motion-toggle {
     display: none;
@@ -482,11 +484,6 @@ main {
   border-color: var(--accent);
   color: var(--text);
   transform: translateY(-1px);
-}
-
-.pipeline__node:active {
-  scale: var(--press);
-  --press-time: 0.09s; /* dips quickly, springs back slowly */
 }
 
 .pipeline__link {
@@ -732,8 +729,6 @@ main {
 
 .timeline__toggle:active {
   color: var(--accent-ink);
-  scale: var(--press);
-  --press-time: 0.09s;
 }
 
 .timeline__chevron {
@@ -822,11 +817,6 @@ main {
   color: var(--text);
 }
 
-.chip:active {
-  scale: var(--press);
-  --press-time: 0.09s;
-}
-
 .chip.is-active {
   border-color: var(--accent);
   background: var(--accent);
@@ -899,8 +889,6 @@ main {
 
 .footer__links .footer__coffee:active {
   opacity: 1; /* a pill dips instead of fading like the plain links */
-  scale: var(--press);
-  --press-time: 0.09s;
 }
 
 .footer__copy {
