@@ -515,9 +515,11 @@ main {
   font-style: italic;
 }
 
+/* It travels by transform, so it never lays the page out again (experience.js measures how far:
+   --beam-x across the row, --beam-y down the stacked layout; without JS the beam isn't shown) */
 @keyframes pipelineBeam {
   0%, 3% {
-    left: 0;
+    translate: 0 0;
     opacity: 0;
   }
   8% {

@@ -47,6 +47,17 @@
         wait.href = "#page-end";
         wait.setAttribute("blocking", "render");
         document.head.appendChild(wait);
+
+        // When the slide starts, for the wind nav.js blows through the hanging tags. pagereveal
+        // comes before the first paint, so here it can't be missed, whenever nav.js gets to run.
+        // A browser without the event has no slide to wait for.
+        window.slideStarted = new Promise(function (resolve) {
+          if (!("onpagereveal" in window)) return resolve();
+          window.addEventListener("pagereveal", function (e) {
+            if (e.viewTransition) e.viewTransition.ready.then(resolve, resolve);
+            else resolve();
+          }, { once: true });
+        });
       }
     } catch (e) {}
   })();

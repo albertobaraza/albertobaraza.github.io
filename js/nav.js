@@ -750,21 +750,13 @@
     root.classList.remove("slide-in");
     const dir = document.body.classList.contains("home") ? 1 : -1;
     slideMs = (parseFloat(getComputedStyle(root).getPropertyValue("--slide-time")) || 0.8) * 1000;
-    let blown = false;
-    const blow = () => {
-      if (blown || isStill()) return;
-      blown = true;
+    // with the transition's own start (the head script caught it)
+    (window.slideStarted || Promise.resolve()).then(() => {
+      if (isStill()) return;
       slideDir = dir;
       slideStart = performance.now();
       items.forEach(wake);
       ensureLoop();
-    };
-    // with the transition's own start when there is one; the timer is for a browser that painted
-    // the page before this script ran (then the event is already gone)
-    window.addEventListener("pagereveal", (e) => {
-      if (e.viewTransition) e.viewTransition.ready.then(blow, blow);
-      else blow();
-    }, { once: true });
-    setTimeout(blow, 150);
+    });
   }
 })();
