@@ -331,9 +331,7 @@ const refreshProjects = () => {
   const inPlace = stationsInPlace(current, sorted);
   // From the end, each station that moves goes just before the one that follows it
   let next = moreStation;
-  for (let i = sorted.length - 1; i >= 0; i--) {
-    const station = sorted[i];
-    station.style.setProperty("--i", i + 1);
+  for (const station of sorted.reverse()) {
     if (!inPlace.has(station)) journeyMap.insertBefore(station, next);
     next = station;
   }

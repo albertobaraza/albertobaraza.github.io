@@ -80,17 +80,29 @@ const fetchJson = (url, options = {}) =>
   });
 
 // Scroll-reveal animations. `observeReveal` is also used by home.js for elements it
-// creates after load (e.g. the GitHub repo stations).
+// creates after load (e.g. the GitHub repo stations). The ones that come into view together
+// appear one after another, in page order (the hero's name, then its intro); one that scrolls
+// into view on its own appears at once. The delay goes once it has appeared, so it never holds
+// back anything else the element animates later.
+const REVEAL_STAGGER_MS = 80;
 const revealObserver =
   reducedMotion || !("IntersectionObserver" in window)
     ? null
     : new IntersectionObserver(
         (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              revealObserver.unobserve(entry.target);
+          const shown = entries
+            .filter((entry) => entry.isIntersecting)
+            .map((entry) => entry.target)
+            .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+          shown.forEach((el, i) => {
+            revealObserver.unobserve(el);
+            if (i) {
+              el.style.transitionDelay = `${i * REVEAL_STAGGER_MS}ms`;
+              const done = () => (el.style.transitionDelay = "");
+              el.addEventListener("transitionend", done, { once: true });
+              el.addEventListener("transitioncancel", done, { once: true }); // e.g. moved mid-way by a re-sort
             }
+            el.classList.add("is-visible");
           });
         },
         { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
