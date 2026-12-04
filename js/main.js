@@ -1,8 +1,8 @@
 // Shared by every page: footer year, scroll reveal, theme toggle, the page-to-page slide opt-out
 // (the hanging nav is in nav.js).
-// Page-specific behavior lives in home.js and experience.js, which load after
-// this file and rely on `reducedMotion` below (top-level consts are shared
-// across classic scripts, so don't redeclare it there).
+// Page-specific behavior lives in nav.js, home.js, duck.js and experience.js, which load after
+// this file and rely on `reducedMotion` and the small helpers below (top-level consts are shared
+// across classic scripts, so don't redeclare them there).
 document.getElementById("year").textContent = new Date().getFullYear();
 
 // The profile pictures above the name (both pages' heroes). One that is missing (or fails to load)
@@ -45,6 +45,39 @@ if (visitCountEl && goatCounterScript) {
 }
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// fn, wrapped so that however often it is called, it runs once, on the next frame
+const perFrame = (fn) => {
+  let frame = 0;
+  return () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      fn();
+    });
+  };
+};
+
+// Calls fn when the window's width changes. Phones fire `resize` whenever the address bar slides
+// in or out, which happens while scrolling, and only the height changes then.
+const onWidthChange = (fn) => {
+  let width = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === width) return;
+    width = window.innerWidth;
+    fn();
+  });
+};
+
+// A JSON file, rejected on a failed status. With `ifMissing` in the options, a 404 gives that
+// instead: the file simply isn't there.
+const fetchJson = (url, options = {}) =>
+  fetch(url).then((res) => {
+    if (res.status === 404 && "ifMissing" in options) return options.ifMissing;
+    return res.ok ? res.json() : Promise.reject(res.status);
+  });
 
 // Scroll-reveal animations. `observeReveal` is also used by home.js for elements it
 // creates after load (e.g. the GitHub repo stations).

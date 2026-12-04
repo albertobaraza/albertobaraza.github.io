@@ -50,7 +50,6 @@ const translations = {
     "tl-present": "Present",
     "tl-show-details": "Show details",
     "tl-hide-details": "Hide details",
-    "tl-internship": "Internship",
 
     "tl-nexmart-aria": "Feb 2024 – Present",
     "tl-nexmart-role": "Senior Data Engineer",
@@ -174,7 +173,6 @@ const translations = {
     "tl-present": "Actualidad",
     "tl-show-details": "Ver detalles",
     "tl-hide-details": "Ocultar detalles",
-    "tl-internship": "Prácticas",
 
     "tl-nexmart-aria": "Feb 2024 – Actualidad",
     "tl-nexmart-role": "Ingeniero de Datos Senior",
@@ -250,22 +248,8 @@ const translations = {
   },
 };
 
-const getStoredLang = () => {
-  let stored = null;
-  try {
-    stored = localStorage.getItem("lang");
-  } catch {
-    // storage blocked: fall back to the browser's language
-  }
-  return stored === "en" || stored === "es" ? stored : null;
-};
-
-const detectLang = () => {
-  const nav = (navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
-  return nav.indexOf("es") === 0 ? "es" : "en";
-};
-
-let currentLang = getStoredLang() || detectLang();
+// The head script has already chosen it (the one stored, else the browser's) and set it on <html>
+let currentLang = document.documentElement.lang === "es" ? "es" : "en";
 
 const t = (key) => (translations[currentLang] && translations[currentLang][key]) || translations.en[key] || "";
 
@@ -282,13 +266,6 @@ const applyTranslations = () => {
 
   document.querySelectorAll("[data-i18n-content]").forEach((el) => {
     el.setAttribute("content", t(el.dataset.i18nContent));
-  });
-
-  // Toggle buttons carry their own show/hide state - the generic data-i18n
-  // pass above just reset every one of them to "show", so fix up any that
-  // are currently expanded.
-  document.querySelectorAll('.timeline__toggle[aria-expanded="true"] span').forEach((span) => {
-    span.textContent = t("tl-hide-details");
   });
 
   document.querySelectorAll(".lang-toggle__btn").forEach((btn) => {

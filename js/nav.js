@@ -51,7 +51,6 @@
   const STRETCH_C = 2 * ELASTIC_DAMPING * Math.sqrt(STRETCH_K); // spring damping per substep
 
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const particle = (x, y, invMass, wind) => ({ x, y, px: x, py: y, inv: invMass, wind });
 
   let items = [];
@@ -280,6 +279,9 @@
     wake(item);
     ensureLoop();
   };
+
+  // a little life: every control swings gently, alternating sides, and settles
+  const sway = () => items.forEach((item, i) => kick(item, (i % 2 ? -1 : 1) * (0.5 + 0.2 * (i % 3))));
 
   // ------------------------------------------------------------------ drawing
 
@@ -656,19 +658,12 @@
       // A little life on arrival: the controls sway gently and settle. Not when the previous page
       // handed its motion over: then they just carry on from where they were.
       if (!carried) {
-        setTimeout(() => items.forEach((item, i) => kick(item, (i % 2 ? -1 : 1) * (0.5 + 0.2 * (i % 3)))), 350);
+        setTimeout(sway, 350);
       }
     }
   };
 
-  let buildFrame = 0;
-  const rebuild = () => {
-    if (buildFrame) return;
-    buildFrame = requestAnimationFrame(() => {
-      buildFrame = 0;
-      build();
-    });
-  };
+  const rebuild = perFrame(build);
 
   // ------------------------------------------------------------------ the on/off switch
 
@@ -694,7 +689,7 @@
 
     build(); // still: every rope drawn straight; moving: the resting state carried over
     // a little sway as the answer to "turn it on"
-    if (on) setTimeout(() => items.forEach((item, i) => kick(item, (i % 2 ? -1 : 1) * (0.5 + 0.2 * (i % 3)))), 120);
+    if (on) setTimeout(sway, 120);
   };
 
   // The small floating button that calls it. Not made for people whose system already asks for
@@ -736,17 +731,10 @@
     },
     { passive: true }
   );
-  // Phones fire `resize` whenever the address bar slides in or out, which happens while scrolling
-  // (most of all when scrolling up). Only the height changes then, and nothing here depends on
-  // the height, but a rebuild throws the whole simulation away and snaps every swinging control
-  // back to hanging straight. So only a change of width (rotating the phone, resizing a window)
-  // re-measures the ropes.
-  let builtWidth = window.innerWidth;
-  window.addEventListener("resize", () => {
-    if (window.innerWidth === builtWidth) return;
-    builtWidth = window.innerWidth;
-    rebuild();
-  });
+  // Nothing here depends on the window's height, and a rebuild throws the whole simulation away and
+  // snaps every swinging control back to hanging straight: so only a change of width (rotating the
+  // phone, resizing a window) re-measures the ropes, not a phone's address bar sliding in or out.
+  onWidthChange(rebuild);
   window.addEventListener("load", rebuild);
   window.addEventListener("pagehide", saveState); // leaving the page: hand the motion to the next one
   document.addEventListener("langchange", rebuild);

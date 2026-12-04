@@ -10,20 +10,18 @@ const homeMain = document.querySelector(".home-main");
 const homeBg = document.querySelector(".home-bg");
 
 if (homeBg && !reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  let frame = 0;
   let px = 0;
   let py = 0;
+  const paint = perFrame(() => {
+    homeBg.style.setProperty("--mx", `${px}px`);
+    homeBg.style.setProperty("--my", `${py}px`);
+  });
   window.addEventListener(
     "pointermove",
     (e) => {
       px = e.clientX;
       py = e.clientY;
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        homeBg.style.setProperty("--mx", `${px}px`);
-        homeBg.style.setProperty("--my", `${py}px`);
-      });
+      paint();
     },
     { passive: true }
   );
@@ -64,13 +62,15 @@ const flow = (() => {
     glow: svg.querySelector(".flow__glow"),
   };
   const beamTemplate = svg.querySelector(".flow__beam");
-  const SAMPLES = 300;
+  const CURVE_STEPS = 48; // straight pieces each S-curve is measured in
   const BEAM_SPACING = 1000; // px of path between pulses
   const END_EASE = 400; // px of scroll over which the reveal line slides to the viewport bottom
 
   let total = 0; // path length in px
   let drawn = 0; // how much of it is currently drawn
-  let ys = []; // y of the path at each of the SAMPLES + 1 evenly spaced lengths
+  // The path as a fine polyline, worked out from the same points as its `d` (never measured
+  // through the DOM, which forces a layout per call): [{ x, y, at }], `at` the length so far.
+  let trace = [];
   let stops = []; // [{ el, at }]: `at` is the 0..1 point where the path reaches that station
 
   // Position of an element's center relative to <main>, measured from bounding rects
@@ -80,22 +80,27 @@ const flow = (() => {
     return { x: r.left - rootRect.left + r.width / 2, y: r.top - rootRect.top + r.height / 2 };
   };
 
-  // The path only ever moves downward, so y is monotonic along it and can be inverted:
-  // fraction (0..1) of the path length at which the path first reaches vertical position y.
-  const fractionAtY = (y) => {
-    if (!ys.length || y <= ys[0]) return 0;
-    if (y >= ys[SAMPLES]) return 1;
+  // The point of the trace where `key` (y or at, both only ever grow along it) reaches `value`
+  const traceAt = (key, value) => {
+    const last = trace[trace.length - 1];
+    if (value <= trace[0][key]) return trace[0];
+    if (value >= last[key]) return last;
     let lo = 0;
-    let hi = SAMPLES;
+    let hi = trace.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (ys[mid] < y) lo = mid + 1;
+      if (trace[mid][key] < value) lo = mid + 1;
       else hi = mid;
     }
-    const prev = Math.max(lo - 1, 0);
-    const span = ys[lo] - ys[prev] || 1;
-    return (prev + ((y - ys[prev]) / span) * (lo - prev)) / SAMPLES;
+    const a = trace[lo - 1];
+    const b = trace[lo];
+    const t = (value - a[key]) / (b[key] - a[key] || 1);
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, at: a.at + (b.at - a.at) * t };
   };
+
+  // The path only ever moves downward, so y can be inverted: fraction (0..1) of the path length at
+  // which the path first reaches vertical position y.
+  const fractionAtY = (y) => (total ? traceAt("y", y).at / total : 0);
 
   const update = () => {
     if (!total) return;
@@ -105,7 +110,7 @@ const flow = (() => {
       // stretch of the page that line slides down to the viewport's bottom edge, so the closing pin
       // (which sits above a short footer) is always reached when you scroll to the end.
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const nearEnd = maxScroll > 0 ? Math.min(1, Math.max(0, (window.scrollY - (maxScroll - END_EASE)) / END_EASE)) : 1;
+      const nearEnd = maxScroll > 0 ? clamp((window.scrollY - (maxScroll - END_EASE)) / END_EASE, 0, 1) : 1;
       const reference = window.innerHeight * (0.62 + 0.38 * nearEnd);
       p = fractionAtY(reference - homeMain.getBoundingClientRect().top);
     }
@@ -142,6 +147,11 @@ const flow = (() => {
     // then straight down into the next station. y only ever increases along the path.
     const f = (n) => n.toFixed(1);
     let d = `M${f(points[0].x)} ${f(points[0].y)}`;
+    trace = [{ ...points[0], at: 0 }];
+    const traceTo = (x, y) => {
+      const prev = trace[trace.length - 1];
+      trace.push({ x, y, at: prev.at + Math.hypot(x - prev.x, y - prev.y) });
+    };
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1];
       const b = points[i];
@@ -150,11 +160,19 @@ const flow = (() => {
       const y2 = b.y - Math.min(stations[i].stem, dy * 0.38);
       const k = (y2 - y1) / 2;
       d += `L${f(a.x)} ${f(y1)}C${f(a.x)} ${f(y1 + k)} ${f(b.x)} ${f(y2 - k)} ${f(b.x)} ${f(y2)}L${f(b.x)} ${f(b.y)}`;
+      // The curve's control points share their x with its ends: (a.x, y1) (a.x, y1 + k) (b.x, y2 - k) (b.x, y2)
+      traceTo(a.x, y1);
+      for (let step = 1; step <= CURVE_STEPS; step++) {
+        const t = step / CURVE_STEPS;
+        const u = 1 - t;
+        const ends = t * t * (3 - 2 * t); // the weight of the far end, for both x and y's S
+        traceTo(a.x + (b.x - a.x) * ends, u * u * u * y1 + 3 * u * u * t * (y1 + k) + 3 * u * t * t * (y2 - k) + t * t * t * y2);
+      }
+      traceTo(b.x, b.y);
     }
     Object.values(paths).forEach((path) => path.setAttribute("d", d));
 
-    total = paths.line.getTotalLength();
-    ys = Array.from({ length: SAMPLES + 1 }, (_, i) => paths.line.getPointAtLength((total * i) / SAMPLES).y);
+    total = trace[trace.length - 1].at;
     stops = [...icons.map((icon) => icon.closest(".station")), endPin].map((el, i) => ({
       el,
       at: fractionAtY(points[i + 1].y),
@@ -163,31 +181,14 @@ const flow = (() => {
     update();
   };
 
-  let buildFrame = 0;
-  const rebuild = () => {
-    if (buildFrame) return;
-    buildFrame = requestAnimationFrame(() => {
-      buildFrame = 0;
-      build();
-    });
-  };
+  const rebuild = perFrame(build);
+  window.addEventListener("scroll", perFrame(update), { passive: true });
 
-  let updateFrame = 0;
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (updateFrame) return;
-      updateFrame = requestAnimationFrame(() => {
-        updateFrame = 0;
-        update();
-      });
-    },
-    { passive: true }
-  );
-
-  // Anything that can move a station: size changes (incl. async cards), fonts, language.
+  // Anything that can move a station: size changes (incl. async cards and the window's width),
+  // fonts, language. Without ResizeObserver, the window's resize stands in.
+  // The window's height only moves the line's reference point (see update): that needs no rebuild.
   if ("ResizeObserver" in window) new ResizeObserver(rebuild).observe(homeMain);
-  window.addEventListener("resize", rebuild);
+  window.addEventListener("resize", "ResizeObserver" in window ? perFrame(update) : rebuild);
   window.addEventListener("load", rebuild);
   document.addEventListener("langchange", rebuild);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
@@ -197,11 +198,13 @@ const flow = (() => {
   // fixed length, never on how much of it is drawn, so scrolling can't make them restart: it only
   // changes where they are visible. They fade out at the tip of the drawn line and fade back in
   // when scrolling draws more of it. Several are spread along the path so one is usually in view.
+  // The loop only runs while the flow is on screen.
   if (!reducedMotion) {
     const started = performance.now();
     const SPEED = 0.2; // px per ms
     const FADE = 70; // px over which a pulse fades in / out
     const beams = [];
+    const shownOpacity = new WeakMap(); // beam -> the opacity it was last given, so it's only written on change
 
     const syncBeams = () => {
       const wanted = Math.max(1, Math.ceil(total / BEAM_SPACING));
@@ -225,17 +228,35 @@ const flow = (() => {
           const at = (travelled + i * BEAM_SPACING) % cycle;
           let opacity = 0;
           if (at <= drawn) {
-            const point = paths.line.getPointAtLength(at);
-            beam.setAttribute("cx", point.x);
-            beam.setAttribute("cy", point.y);
-            opacity = Math.max(0, Math.min(1, at / FADE, (drawn - at) / FADE));
+            const point = traceAt("at", at);
+            beam.setAttribute("cx", point.x.toFixed(1));
+            beam.setAttribute("cy", point.y.toFixed(1));
+            opacity = clamp(Math.min(at, drawn - at) / FADE, 0, 1);
           }
-          beam.style.opacity = String(opacity);
+          if (shownOpacity.get(beam) !== opacity) {
+            beam.style.opacity = String(opacity);
+            shownOpacity.set(beam, opacity);
+          }
         });
       }
+      if (onScreen) requestAnimationFrame(tick);
+      else running = false;
+    };
+
+    let onScreen = true;
+    let running = false;
+    const run = () => {
+      if (running || !onScreen) return;
+      running = true;
       requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        onScreen = entries[entries.length - 1].isIntersecting; // the latest, if several queued up
+        run();
+      }).observe(svg);
+    }
+    run();
   }
 
   return { rebuild };
@@ -271,40 +292,37 @@ const SHOW_RELEASE_DATE = false;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+[\w.+-]*$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-// Safe to repeat: a release shown from the cache is replaced by the one just read.
+// Safe to repeat: a release shown from the cache is updated in place by the one just read, so an
+// unchanged badge isn't rebuilt (and faded in again).
 const applyRelease = (station, release) => {
   const { version, releaseDate } = release ?? {}; // null: no release, so nothing to show
-  station.querySelector(".station__badge")?.remove();
-  delete station.dataset.releaseDate;
-  const dateLine = station.querySelector(".station__date");
-  if (dateLine?.dataset.date) {
-    delete dateLine.dataset.date;
-    dateLine.textContent = "";
-  }
+  const shownVersion = typeof version === "string" && VERSION_PATTERN.test(version) ? `v${version}` : "";
+  const date = typeof releaseDate === "string" && DATE_PATTERN.test(releaseDate) ? releaseDate : "";
 
-  if (typeof version === "string" && VERSION_PATTERN.test(version)) {
-    const badge = document.createElement("span");
+  let badge = station.querySelector(".station__badge");
+  if (shownVersion && !badge) {
+    badge = document.createElement("span");
     badge.className = "station__badge";
-    badge.textContent = `v${version}`;
     station.querySelector(".station__icon").appendChild(badge);
   }
-  if (typeof releaseDate === "string" && DATE_PATTERN.test(releaseDate)) {
-    station.dataset.releaseDate = releaseDate; // what the sort reads
-    if (SHOW_RELEASE_DATE) {
-      Object.assign(station.querySelector(".station__date").dataset, {
-        date: releaseDate,
-        dateLabel: "label-released",
-      });
-    }
+  if (shownVersion) badge.textContent = shownVersion;
+  else badge?.remove();
+
+  if (date) station.dataset.releaseDate = date; // what the sort reads
+  else delete station.dataset.releaseDate;
+  const dateLine = SHOW_RELEASE_DATE ? station.querySelector(".station__date") : null;
+  if (dateLine && date) Object.assign(dateLine.dataset, { date, dateLabel: "label-released" });
+  else if (dateLine?.dataset.date) {
+    delete dateLine.dataset.date;
+    dateLine.textContent = "";
   }
 };
 
 // Projects are sorted by release date, newest first, then the ones without a date, and within the
 // same date (or without one) alphabetically by name; the flow follows whatever order they end up in.
 // Called each time a batch of release data arrives, so it must be safe to repeat.
-// A site never heard from has no name yet: it sorts by the hostname it will show if it stays silent.
-const projectName = (station) =>
-  station.querySelector(".station__title").textContent.replace("↗", "").trim() || new URL(station.href).hostname;
+// A site never heard from has no name yet: it sorts by the one it will show if it stays silent.
+const projectName = (station) => station.querySelector(".station__name").textContent.trim() || siteName(station, null);
 
 const compareProjects = (a, b) => {
   const da = a.dataset.releaseDate, db = b.dataset.releaseDate;
@@ -313,12 +331,38 @@ const compareProjects = (a, b) => {
   return projectName(a).localeCompare(projectName(b), undefined, { sensitivity: "base" });
 };
 
-const refreshProjects = () => {
-  const sorted = [...journeyMap.querySelectorAll(".station--project")].sort(compareProjects);
-  sorted.forEach((station, i) => {
-    station.style.setProperty("--i", i + 1);
-    journeyMap.insertBefore(station, moreStation);
+// The stations to leave where they are: the longest run of them already in sorted order (a longest
+// increasing subsequence of their current places). A moved node replays its fade-in (home.css), so
+// when one project jumps ahead, only that one moves, not every one it passes.
+const stationsInPlace = (current, sorted) => {
+  const place = sorted.map((station) => current.indexOf(station));
+  const runLength = place.map(() => 1);
+  const before = place.map(() => -1);
+  place.forEach((p, i) => {
+    for (let j = 0; j < i; j++) {
+      if (place[j] < p && runLength[j] + 1 > runLength[i]) {
+        runLength[i] = runLength[j] + 1;
+        before[i] = j;
+      }
+    }
   });
+  const inPlace = new Set();
+  for (let i = runLength.indexOf(Math.max(0, ...runLength)); i >= 0; i = before[i]) inPlace.add(sorted[i]);
+  return inPlace;
+};
+
+const refreshProjects = () => {
+  const current = [...journeyMap.querySelectorAll(".station--project")];
+  const sorted = [...current].sort(compareProjects);
+  const inPlace = stationsInPlace(current, sorted);
+  // From the end, each station that moves goes just before the one that follows it
+  let next = moreStation;
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const station = sorted[i];
+    station.style.setProperty("--i", i + 1);
+    if (!inPlace.has(station)) journeyMap.insertBefore(station, next);
+    next = station;
+  }
   renderDates();
   placeLanguageCharts();
   flow.rebuild();
@@ -339,10 +383,7 @@ const EXCLUDED_REPOS = new Set(["albertobaraza", "albertobaraza.github.io"]);
 // the file can't be read for any other reason, so a hiccup is never cached as "no icon".
 const fetchRepoManifest = async (repo) => {
   const base = `https://raw.githubusercontent.com/${repo.full_name}/${repo.default_branch}/`;
-  const res = await fetch(`${base}package.json`);
-  if (res.status === 404) return { icon: null, home: null };
-  if (!res.ok) throw new Error(`package.json answered ${res.status}`);
-  const pkg = await res.json();
+  const pkg = await fetchJson(`${base}package.json`, { ifMissing: {} });
   const icon = typeof pkg.icon === "string" && pkg.icon ? new URL(pkg.icon, base).href : null;
   const isExtension = pkg.engines?.vscode && typeof pkg.publisher === "string" && typeof pkg.name === "string";
   const home = isExtension
@@ -359,18 +400,14 @@ const REPO_ICON_OVERRIDES = {
 // Returns [name, bytes] pairs sorted by share of the repo, largest first. Rejects when the request
 // fails (e.g. rate-limited), so a failure is never mistaken for "this repo has no languages".
 const fetchTopLanguages = (repo) =>
-  fetch(repo.languages_url)
-    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-    .then((bytesByLanguage) => Object.entries(bytesByLanguage).sort((a, b) => b[1] - a[1]));
+  fetchJson(repo.languages_url).then((bytesByLanguage) => Object.entries(bytesByLanguage).sort((a, b) => b[1] - a[1]));
 
 // The repo's latest published release (no drafts, no pre-releases) as { version, releaseDate }, or
 // null when it has none. Rejects when the request fails, like fetchTopLanguages. The list endpoint
 // is used because it answers 200 with [] for a repo without releases, where /releases/latest
 // would answer 404 (and log an error in every visitor's console).
 const fetchLatestRelease = (repo) =>
-  fetch(`${repo.url}/releases?per_page=5`)
-    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-    .then((releases) => {
+  fetchJson(`${repo.url}/releases?per_page=5`).then((releases) => {
       const latest = releases.find((release) => !release.draft && !release.prerelease);
       if (!latest) return null;
       return {
@@ -390,22 +427,28 @@ const fetchRepoDetails = (repo) =>
 const REPOS_CACHE_KEY = "github-repos-v3";
 const REPOS_CACHE_TTL = 60 * 60 * 1000;
 
-const readReposCache = () => {
+// What was kept under `key`, if isValid(it); else null. Storage blocked or the entry garbled: as if
+// nothing was kept.
+const readCache = (key, isValid) => {
   try {
-    const cached = JSON.parse(localStorage.getItem(REPOS_CACHE_KEY));
-    return cached && Array.isArray(cached.projects) && Number.isFinite(cached.savedAt) ? cached : null;
+    const cached = JSON.parse(localStorage.getItem(key));
+    return cached && isValid(cached) ? cached : null;
   } catch {
-    return null; // storage blocked or the entry is garbled: behave as if there were no cache
+    return null;
   }
 };
 
-const writeReposCache = (projects) => {
+const writeCache = (key, value) => {
   try {
-    localStorage.setItem(REPOS_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), projects }));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // storage blocked or full: just no caching
   }
 };
+
+const readReposCache = () =>
+  readCache(REPOS_CACHE_KEY, (cached) => Array.isArray(cached.projects) && Number.isFinite(cached.savedAt));
+const writeReposCache = (projects) => writeCache(REPOS_CACHE_KEY, { savedAt: Date.now(), projects });
 
 // GitHub linguist colors for common languages; unlisted languages fall back to the site accent.
 const LANGUAGE_COLORS = {
@@ -609,19 +652,17 @@ const placeLanguageCharts = () => {
   });
 };
 
-let placeFrame = 0;
-window.addEventListener("resize", () => {
-  cancelAnimationFrame(placeFrame);
-  placeFrame = requestAnimationFrame(placeLanguageCharts);
-});
+window.addEventListener("resize", perFrame(placeLanguageCharts));
+
+// A link that opens in a new tab
+const opensOutside = (link, href) => Object.assign(link, { href, target: "_blank", rel: "noopener" });
 
 const buildProjectStation = ({ repo, languages, release }) => {
   // A project that lives somewhere other than its repo (repo.home) links there, with the repo as a
   // second link under its description. A link can't nest inside another, so a station with a
   // second link is a div whose title link is stretched over the whole station (see .station--multi).
   const mainUrl = repo.home || repo.html_url;
-  const extraLinks = repo.home ? [["GitHub", repo.html_url]] : [];
-  const hasExtra = extraLinks.length > 0;
+  const hasExtra = Boolean(repo.home); // then the repo is the second link
   const slices = summarizeLanguages(languages);
   const color = slices[0]?.color || DEFAULT_THUMB_COLOR;
 
@@ -630,10 +671,7 @@ const buildProjectStation = ({ repo, languages, release }) => {
     "station station--project" + (hasExtra ? " station--multi" : "") + (slices.length ? " station--langs" : "");
   station.style.setProperty("--node-color", color);
 
-  const repoLink = hasExtra ? document.createElement("a") : station;
-  repoLink.href = mainUrl;
-  repoLink.target = "_blank";
-  repoLink.rel = "noopener";
+  const repoLink = opensOutside(hasExtra ? document.createElement("a") : station, mainUrl);
   if (hasExtra) repoLink.className = "station__stretch";
 
   // In a multi-link station the stretched title link covers everything, which would swallow the
@@ -642,9 +680,7 @@ const buildProjectStation = ({ repo, languages, release }) => {
   const icon = document.createElement(hasExtra ? "a" : "span");
   icon.className = "station__icon";
   if (hasExtra) {
-    icon.href = mainUrl;
-    icon.target = "_blank";
-    icon.rel = "noopener";
+    opensOutside(icon, mainUrl);
     icon.tabIndex = -1;
     icon.setAttribute("aria-hidden", "true");
   }
@@ -658,7 +694,10 @@ const buildProjectStation = ({ repo, languages, release }) => {
   const arrow = document.createElement("span");
   arrow.className = "station__arrow";
   arrow.textContent = "↗";
-  (hasExtra ? title.appendChild(repoLink) : title).append(`${repo.name} `, arrow);
+  const name = document.createElement("span");
+  name.className = "station__name";
+  name.textContent = repo.name;
+  (hasExtra ? title.appendChild(repoLink) : title).append(name, " ", arrow);
 
   const desc = document.createElement("p");
   desc.textContent = repo.description || window.i18n.t("proj-no-description");
@@ -670,14 +709,9 @@ const buildProjectStation = ({ repo, languages, release }) => {
   if (hasExtra) {
     const links = document.createElement("div");
     links.className = "station__links";
-    extraLinks.forEach(([label, href]) => {
-      const a = document.createElement("a");
-      a.href = href;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = `${label} ↗`;
-      links.appendChild(a);
-    });
+    const github = opensOutside(document.createElement("a"), repo.html_url);
+    github.textContent = "GitHub ↗";
+    links.appendChild(github);
     body.appendChild(links);
   }
 
@@ -699,9 +733,7 @@ const loadRepoProjects = async () => {
   if (cached && Date.now() - cached.savedAt < REPOS_CACHE_TTL) return cached.projects;
 
   try {
-    const res = await fetch("https://api.github.com/users/albertobaraza/repos?sort=pushed&per_page=100");
-    if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
-    const repos = await res.json();
+    const repos = await fetchJson("https://api.github.com/users/albertobaraza/repos?sort=pushed&per_page=100");
 
     const top = repos
       .filter((repo) => !repo.fork && !repo.private && !repo.archived && !EXCLUDED_REPOS.has(repo.name))
@@ -734,26 +766,27 @@ const loadRepoProjects = async () => {
 };
 
 // Settles once the GitHub projects are on the map, or known not to come
-const reposShown = !(journeyMap && moreStation)
-  ? null
-  : loadRepoProjects()
-      .then((projects) => {
-        if (!projects.length) return;
+const reposShown =
+  journeyMap && moreStation
+    ? loadRepoProjects()
+        .then((projects) => {
+          if (!projects.length) return;
 
-        // Now that GitHub projects precede it, "browse the rest" reads correctly
-        // instead of the plain fallback wording used when it's the only extra stop.
-        const moreDesc = moreStation.querySelector('[data-i18n="proj-more-desc"]');
-        if (moreDesc) {
-          moreDesc.dataset.i18n = "proj-more-desc-live";
-          moreDesc.innerHTML = window.i18n.t("proj-more-desc-live");
-        }
+          // Now that GitHub projects precede it, "browse the rest" reads correctly
+          // instead of the plain fallback wording used when it's the only extra stop.
+          const moreDesc = moreStation.querySelector('[data-i18n="proj-more-desc"]');
+          if (moreDesc) {
+            moreDesc.dataset.i18n = "proj-more-desc-live";
+            moreDesc.innerHTML = window.i18n.t("proj-more-desc-live");
+          }
 
-        projects.forEach((project) => journeyMap.insertBefore(buildProjectStation(project), moreStation));
-        refreshProjects();
-      })
-      .catch(() => {
-        // Network error, rate limit and nothing cached, or no JS: the projects from index.html stay as they are
-      });
+          projects.forEach((project) => journeyMap.insertBefore(buildProjectStation(project), moreStation));
+          refreshProjects();
+        })
+        .catch(() => {
+          // Network error, rate limit and nothing cached, or no JS: the projects from index.html stay as they are
+        })
+    : null;
 
 // ---------------------------------------------------------------------------
 // Projects written in index.html (tagged data-site): index.html holds only their address. Each
@@ -778,22 +811,11 @@ const manifestUrlOf = (station) => new URL("/manifest.json", station.href).href;
 const releaseUrlOf = (station) => new URL("/version.json", station.href).href;
 
 // Both caches are { [file url]: what it said }
-const readSitesCache = (key) => {
-  try {
-    const cached = JSON.parse(localStorage.getItem(key));
-    return cached && typeof cached === "object" && !Array.isArray(cached) ? cached : {};
-  } catch {
-    return {}; // storage blocked or the entry is garbled: behave as if nothing was cached
-  }
-};
+const readSitesCache = (key) => readCache(key, (cached) => typeof cached === "object" && !Array.isArray(cached)) ?? {};
 
-const writeSitesCache = (key, entries) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(entries));
-  } catch {
-    // storage blocked or full: just no caching
-  }
-};
+// Saves a station map as such a cache, keyed by urlOf(station)
+const writeSitesCache = (key, byStation, urlOf) =>
+  writeCache(key, Object.fromEntries([...byStation].map(([station, value]) => [urlOf(station), value])));
 
 // A manifest member in the current language: member_localized[lang] (a string or { value }),
 // else the member itself.
@@ -820,8 +842,12 @@ const pickManifestIcon = (manifest, manifestUrl) => {
 };
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+// Set on purpose, then the manifest's, then the hostname: also what the sort falls back to
+const siteName = (station, manifest) =>
+  station.dataset.name || (manifest && localizedMember(manifest, "name")) || new URL(station.href).hostname;
+
 const renderSite = (station, manifest) => {
-  const name = station.dataset.name || (manifest && localizedMember(manifest, "name")) || new URL(station.href).hostname;
+  const name = siteName(station, manifest);
   station.querySelector(".station__name").textContent = name;
   station.querySelector(".station__desc").textContent = manifest ? localizedMember(manifest, "description") : "";
 
@@ -846,8 +872,7 @@ siteManifests.forEach((manifest, station) => {
 });
 
 const loadSiteManifest = (station) =>
-  fetch(manifestUrlOf(station))
-    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+  fetchJson(manifestUrlOf(station))
     .then((manifest) => {
       if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) throw new Error("not a manifest");
       // Only what a station uses, so the cache stays small
@@ -857,52 +882,41 @@ const loadSiteManifest = (station) =>
     .catch(() => {}) // keep the cached copy, if any
     .then(() => renderSite(station, siteManifests.get(station)));
 
-const sitesLoaded = Promise.all(siteStations.map(loadSiteManifest)).then(() => {
-  const toCache = {};
-  siteManifests.forEach((manifest, station) => {
-    if (manifest) toCache[manifestUrlOf(station)] = manifest;
-  });
-  writeSitesCache(MANIFESTS_CACHE_KEY, toCache);
-});
+const sitesLoaded = Promise.all(siteStations.map(loadSiteManifest)).then(() =>
+  writeSitesCache(MANIFESTS_CACHE_KEY, siteManifests, manifestUrlOf),
+);
 
 // The name and description follow the language toggle. A station still waiting for its first
 // manifest is left alone: its fetch renders it (or its fallback) when it settles.
-document.addEventListener("langchange", () =>
+document.addEventListener("langchange", () => {
   siteManifests.forEach((manifest, station) => {
     if (manifest) renderSite(station, manifest);
-  }),
-);
+  });
+  refreshProjects(); // the names changed, and projects of the same date sort by name
+});
 
 // A station's release: undefined while it has never been heard from, null for none (no
 // /version.json, one without the fields, or a project never reached).
 const releasesCache = readSitesCache(RELEASES_CACHE_KEY);
 const siteReleases = new Map(siteStations.map((station) => [station, releasesCache[releaseUrlOf(station)]]));
-siteReleases.forEach((release, station) => {
-  if (release !== undefined) applyRelease(station, release);
-});
+siteReleases.forEach((release, station) => applyRelease(station, release));
 
 const loadSiteRelease = (station) =>
-  fetch(releaseUrlOf(station))
-    .then((res) => {
-      if (res.status === 404) return null;
-      return res.ok ? res.json() : Promise.reject(res.status);
-    })
+  fetchJson(releaseUrlOf(station), { ifMissing: null })
     .then((release) => {
       // Only what a station uses, so the cache stays small
-      const { version = null, releaseDate = null } = release && typeof release === "object" ? release : {};
-      siteReleases.set(station, version || releaseDate ? { version, releaseDate } : null);
+      const { version = null, releaseDate = null } = release ?? {};
+      return version || releaseDate ? { version, releaseDate } : null;
     })
-    .catch(() => {
-      // Unreachable: keep what it said last time, if anything
-      if (siteReleases.get(station) === undefined) siteReleases.set(station, null);
-    })
-    .then(() => applyRelease(station, siteReleases.get(station)));
+    .catch(() => siteReleases.get(station) ?? null) // unreachable: keep what it said last time, if anything
+    .then((release) => {
+      siteReleases.set(station, release);
+      applyRelease(station, release);
+    });
 
-const releasesLoaded = Promise.all(siteStations.map(loadSiteRelease)).then(() => {
-  const toCache = {};
-  siteReleases.forEach((release, station) => (toCache[releaseUrlOf(station)] = release));
-  writeSitesCache(RELEASES_CACHE_KEY, toCache);
-});
+const releasesLoaded = Promise.all(siteStations.map(loadSiteRelease)).then(() =>
+  writeSitesCache(RELEASES_CACHE_KEY, siteReleases, releaseUrlOf),
+);
 
 // The sort reads names too, so it waits for the manifests as well as the releases. A returning
 // visit already knows every release (and the names it can), so it sorts at once as well.
@@ -919,8 +933,7 @@ Promise.all([reposShown, sitesKnown ? null : sitesFetched]).then(showProjects);
 // the stations tagged with data-lang-key get the same ring and hover chart as the live GitHub
 // repos. No file, no entry for a project, or a failed request: the plain dashed orbit stays.
 // ---------------------------------------------------------------------------
-fetch("data/languages.json")
-  .then((res) => (res.ok ? res.json() : {}))
+fetchJson("data/languages.json")
   .catch(() => ({}))
   .then((data) => {
     const languagesByKey = data && typeof data === "object" ? data : {};

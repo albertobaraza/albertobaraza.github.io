@@ -7,7 +7,10 @@ document.querySelectorAll(".timeline__toggle").forEach((btn) => {
     const item = btn.closest(".timeline__item");
     const expanded = item.classList.toggle("is-expanded");
     btn.setAttribute("aria-expanded", String(expanded));
-    btn.querySelector("span").textContent = window.i18n.t(expanded ? "tl-hide-details" : "tl-show-details");
+    // The key, not just the text, so a language switch keeps what the button says
+    const label = btn.querySelector("span");
+    label.dataset.i18n = expanded ? "tl-hide-details" : "tl-show-details";
+    label.textContent = window.i18n.t(label.dataset.i18n);
   });
 });
 
@@ -89,13 +92,7 @@ if (pipeline) {
 
   updatePipelineLayout();
 
-  let resizeFrame = null;
-  const scheduleUpdate = () => {
-    if (resizeFrame) cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(updatePipelineLayout);
-  };
-
-  window.addEventListener("resize", scheduleUpdate);
+  window.addEventListener("resize", perFrame(updatePipelineLayout));
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(updatePipelineLayout);
   }
@@ -137,12 +134,7 @@ const applyFilter = (skill) => {
     const stack = stackEl ? stackEl.dataset.original.split("·").map((s) => s.trim()) : [];
     const isMatch = stack.includes(skill);
     item.classList.toggle("is-match", isMatch);
-    if (stackEl) {
-      stackEl.innerHTML = stackEl.dataset.original.replace(
-        new RegExp(`(^|·\\s*)(${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(\\s*·|$)`),
-        (match, before, name, after) => `${before}<mark>${name}</mark>${after}`
-      );
-    }
+    if (stackEl) stackEl.innerHTML = stack.map((s) => (s === skill ? `<mark>${s}</mark>` : s)).join(" · ");
   });
 };
 

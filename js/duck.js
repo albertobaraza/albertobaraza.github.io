@@ -59,7 +59,6 @@
   const R_CURL = CURL * Math.SQRT2; // tip distance of the resting dog-ear (legs = r * 0.707 at 45 degrees)
   const R_FINAL = FINAL * Math.SQRT2; // and of the final fold
 
-  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const still = () => document.documentElement.classList.contains("nav-still");
   const canHover = window.matchMedia("(hover: hover)");
 
@@ -388,13 +387,7 @@
     render();
   };
 
-  // Only a change of width counts: a phone's address bar sliding in and out changes the height
-  let laidOutWidth = window.innerWidth;
-  window.addEventListener("resize", () => {
-    if (window.innerWidth === laidOutWidth) return;
-    laidOutWidth = window.innerWidth;
-    layout();
-  });
+  onWidthChange(layout); // a phone's address bar sliding in and out only changes the height
 
   layout();
 })();
