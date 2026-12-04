@@ -110,7 +110,7 @@ const flow = (() => {
     // In the staggered desktop layout the text sits beside each icon, so the path has to stay
     // vertical for the full height of that row and only swerve in the gap between rows.
     // On mobile everything hangs off one column, so a short stem past the icon is enough.
-    const staggered = window.matchMedia("(min-width: 721px)").matches;
+    const staggered = getComputedStyle(homeMain).getPropertyValue("--staggered").trim() === "1"; // home.css
     const stations = [
       { el: startPin, stem: 0 },
       ...icons.map((icon) => {
@@ -604,7 +604,7 @@ const buildLanguageChart = (slices, id) => {
 // narrower window, or on phones where the icon hugs the edge) it opens across the text instead and
 // the CSS fades that text back. A station's icon position only depends on the viewport width, so
 // this runs once the stations exist and on resize, not on hover (which would make it jump).
-const CHART_WIDTH = { max: 216, min: 170 }; // narrower than min would truncate names like "JavaScript"
+// The chart's ring gap and its narrowest and widest size come from home.css (.station__langs).
 const CHART_EDGE_MARGIN = 12; // keep this much air between the chart and the window edge
 const placeLanguageCharts = () => {
   const viewport = document.documentElement.clientWidth;
@@ -614,10 +614,11 @@ const placeLanguageCharts = () => {
     const iconIsLeft = icon.left < station.querySelector(".station__body").getBoundingClientRect().left;
 
     // Room beyond the icon, minus what the chart itself spends: the ring around the icon and its gap
+    const chart = getComputedStyle(station.querySelector(".station__langs"));
+    const px = (name) => parseFloat(chart.getPropertyValue(name));
     const roomOutside = iconIsLeft ? icon.left : viewport - icon.right;
-    const spent = iconEl.offsetWidth * 0.14 + 0.55 * 16 + CHART_EDGE_MARGIN;
-    const width = Math.min(CHART_WIDTH.max, roomOutside - spent);
-    const fitsOutside = width >= CHART_WIDTH.min;
+    const width = Math.min(px("--langs-max"), roomOutside - px("--ring-gap") - CHART_EDGE_MARGIN);
+    const fitsOutside = width >= px("--langs-min");
 
     // Outside: the side opposite the text. Across the text: the side the text is on.
     station.dataset.chartSide = iconIsLeft === fitsOutside ? "left" : "right";

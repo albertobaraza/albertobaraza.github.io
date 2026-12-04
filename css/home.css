@@ -335,18 +335,40 @@
   text-decoration: none; /* it's a link here, and shouldn't underline the initials */
 }
 
+/* Registered as lengths so home.js reads them in px (placeLanguageCharts) instead of copying them */
+@property --ring-gap {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --langs-min {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --langs-max {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .station__langs {
   /* Distance from the station's edge to the chart's near edge. --out opens on the side with no
      text (past the icon and its ring); --over opens across the text, from just beside the icon.
      home.js picks which, and which side, from the room the window has (placeLanguageCharts). */
-  --out: calc(100% + var(--icon) * 0.14 + 0.55rem);
-  --over: calc(var(--icon) * 1.14 + 0.55rem);
+  --ring-gap: calc(var(--icon) * 0.14 + 0.55rem); /* the ring around the icon, and air */
+  --out: calc(100% + var(--ring-gap));
+  --over: calc(var(--icon) + var(--ring-gap));
+  --langs-min: 10.5rem; /* narrower would truncate names like "JavaScript" */
+  --langs-max: 13.5rem;
   --slide: -12px;
   position: absolute;
   top: 50%;
   left: var(--over);
   z-index: 3;
-  width: var(--langs-w, clamp(10.5rem, 52vw, 13.5rem));
+  width: var(--langs-w, clamp(var(--langs-min), 52vw, var(--langs-max)));
   padding: 0.65rem 0.7rem 0.7rem;
   border-radius: 18px 7px 18px 7px;
   border: 1px solid color-mix(in srgb, var(--node-color) 50%, var(--border));
@@ -681,6 +703,11 @@
    on the right; even ones mirror that. --x is where the icon's center lands (% of the column). */
 
 @media (min-width: 721px) {
+  /* home.js reads it: the text sits beside each icon (the flow keeps straight down the whole row) */
+  .home-main {
+    --staggered: 1;
+  }
+
   .station {
     --icon: clamp(92px, 11vw, 120px);
     gap: 1.75rem;
