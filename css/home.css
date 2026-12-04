@@ -613,6 +613,68 @@
   font-size: 0.75rem;
 }
 
+/* Placeholders: until the projects stand in their final order (home.js), each one is a neutral
+   tile and two bars, so none is ever seen in a place it is about to leave. The real content is
+   only hidden, and fades in when the map drops .is-loading. */
+.journey__map.is-loading .station--project {
+  --node-color: var(--deco-grey) !important; /* the halo the flow lights stays neutral too */
+  --placeholder: color-mix(in srgb, var(--deco-grey) 22%, transparent);
+  pointer-events: none;
+}
+
+.journey__map.is-loading .station--project .station__icon {
+  background: var(--placeholder);
+  animation: placeholder-pulse 1.6s ease-in-out infinite;
+}
+
+.journey__map.is-loading .station--project .station__icon > *,
+.journey__map.is-loading .station--project .station__body > *,
+.journey__map.is-loading .station--project .station__langs {
+  display: none;
+}
+
+.journey__map.is-loading .station--project .station__body {
+  position: relative; /* a multi-link station's is static, for its stretched link */
+}
+
+.journey__map.is-loading .station--project .station__body::before,
+.journey__map.is-loading .station--project .station__body::after {
+  content: "";
+  display: block;
+  border-radius: 999px;
+  background: var(--placeholder);
+  animation: placeholder-pulse 1.6s ease-in-out infinite;
+}
+
+.journey__map.is-loading .station--project .station__body::before {
+  width: min(var(--title-w, 10rem), 38vw);
+  height: 1.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.journey__map.is-loading .station--project .station__body::after {
+  width: min(15rem, 48vw);
+  height: 0.8rem;
+}
+
+.journey__map.is-loading .station--project:nth-child(3n + 2) { --title-w: 12.5rem; }
+.journey__map.is-loading .station--project:nth-child(3n) { --title-w: 8rem; }
+
+@keyframes placeholder-pulse {
+  50% { opacity: 0.5; }
+}
+
+/* What the placeholders hid fades in once they go (display: none to shown restarts this). No fill
+   mode, so once over it leaves the opacity to the rules that own it. */
+.station--project .station__icon > :not(.station__orbit), /* the ring has its own spin */
+.station--project .station__body > * {
+  animation: placeholder-out 0.45s ease;
+}
+
+@keyframes placeholder-out {
+  from { opacity: 0; }
+}
+
 /* The journey's closing node, just above the footer call to action */
 .journey__pin {
   left: 50%;
@@ -661,6 +723,12 @@
     justify-content: flex-end;
   }
 
+  /* text-align doesn't move a block: a placeholder's bars sit right like the text they stand for */
+  .journey__map.is-loading .station--project:nth-child(even) .station__body::before,
+  .journey__map.is-loading .station--project:nth-child(even) .station__body::after {
+    margin-left: auto;
+  }
+
   .station:nth-child(12n + 1) { --x: 14%; }
   .station:nth-child(12n + 2) { --x: 82%; }
   .station:nth-child(12n + 3) { --x: 32%; }
@@ -696,6 +764,14 @@
   .station__langs-list li::before,
   .station--langs[data-chart-over] .station__body > * {
     transition: none;
+  }
+
+  .journey__map.is-loading .station--project .station__icon,
+  .journey__map.is-loading .station--project .station__body::before,
+  .journey__map.is-loading .station--project .station__body::after,
+  .station--project .station__icon > :not(.station__orbit),
+  .station--project .station__body > * {
+    animation: none;
   }
 
   .home-bg::after {

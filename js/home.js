@@ -254,12 +254,34 @@ const flow = (() => {
 const journeyMap = document.querySelector(".journey__map");
 const moreStation = document.querySelector(".station--more");
 
+// Until the projects stand in their final order, index.html shows them as placeholders
+// (.journey__map.is-loading), so none is ever seen in a place it is about to leave. They show as
+// soon as the order is known: at once on a returning visit, from what the last one stored, else
+// once the releases, the names and the GitHub projects are in. A slow or failing request holds them
+// back for PLACEHOLDER_MAX_MS at most: then they show as they are, and take their place when it
+// answers. The timer is set first, so not even an error further down can leave them as placeholders.
+const PLACEHOLDER_MAX_MS = 3000;
+const showProjects = () => {
+  journeyMap?.classList.remove("is-loading");
+  journeyMap?.removeAttribute("aria-busy");
+};
+setTimeout(showProjects, PLACEHOLDER_MAX_MS);
+
 const SHOW_RELEASE_DATE = false;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+[\w.+-]*$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+// Safe to repeat: a release shown from the cache is replaced by the one just read.
 const applyRelease = (station, release) => {
   const { version, releaseDate } = release ?? {}; // null: no release, so nothing to show
+  station.querySelector(".station__badge")?.remove();
+  delete station.dataset.releaseDate;
+  const dateLine = station.querySelector(".station__date");
+  if (dateLine?.dataset.date) {
+    delete dateLine.dataset.date;
+    dateLine.textContent = "";
+  }
+
   if (typeof version === "string" && VERSION_PATTERN.test(version)) {
     const badge = document.createElement("span");
     badge.className = "station__badge";
@@ -711,26 +733,27 @@ const loadRepoProjects = async () => {
   }
 };
 
-if (journeyMap && moreStation) {
-  loadRepoProjects()
-    .then((projects) => {
-      if (!projects.length) return;
+// Settles once the GitHub projects are on the map, or known not to come
+const reposShown = !(journeyMap && moreStation)
+  ? null
+  : loadRepoProjects()
+      .then((projects) => {
+        if (!projects.length) return;
 
-      // Now that GitHub projects precede it, "browse the rest" reads correctly
-      // instead of the plain fallback wording used when it's the only extra stop.
-      const moreDesc = moreStation.querySelector('[data-i18n="proj-more-desc"]');
-      if (moreDesc) {
-        moreDesc.dataset.i18n = "proj-more-desc-live";
-        moreDesc.innerHTML = window.i18n.t("proj-more-desc-live");
-      }
+        // Now that GitHub projects precede it, "browse the rest" reads correctly
+        // instead of the plain fallback wording used when it's the only extra stop.
+        const moreDesc = moreStation.querySelector('[data-i18n="proj-more-desc"]');
+        if (moreDesc) {
+          moreDesc.dataset.i18n = "proj-more-desc-live";
+          moreDesc.innerHTML = window.i18n.t("proj-more-desc-live");
+        }
 
-      projects.forEach((project) => journeyMap.insertBefore(buildProjectStation(project), moreStation));
-      refreshProjects();
-    })
-    .catch(() => {
-      // Network error, rate limit and nothing cached, or no JS: the projects from index.html stay as they are
-    });
-}
+        projects.forEach((project) => journeyMap.insertBefore(buildProjectStation(project), moreStation));
+        refreshProjects();
+      })
+      .catch(() => {
+        // Network error, rate limit and nothing cached, or no JS: the projects from index.html stay as they are
+      });
 
 // ---------------------------------------------------------------------------
 // Projects written in index.html (tagged data-site): index.html holds only their address. Each
@@ -742,21 +765,33 @@ if (journeyMap && moreStation) {
 // Nothing about a project is kept here, so a new icon or wording shows up as soon as it deploys.
 // Set on purpose, a station attribute wins over the manifest: data-name, data-icon, and the inline
 // --node-color (the portfolio's own palette, since a manifest's theme_color is the app's toolbar).
-// The last manifest read from each project is kept in localStorage, so a returning visit paints at
-// once and a project that is down still shows what it last said. Never read and unreachable: the
-// station shows its hostname and an initials tile. A project with no release gets no badge or date.
+// The last manifest and release read from each project are kept in localStorage, so a returning
+// visit paints (and sorts) at once and a project that is down still shows what it last said. Never
+// read and unreachable: the station shows its hostname and an initials tile. A project with no
+// release gets no badge or date.
 // ---------------------------------------------------------------------------
 const MANIFESTS_CACHE_KEY = "site-manifests-v1";
+const RELEASES_CACHE_KEY = "site-releases-v1";
 const ICON_TARGET_PX = 240; // icons show at up to 120 CSS px, so twice that is sharp on 2x screens
 const siteStations = [...document.querySelectorAll("[data-site]")];
 const manifestUrlOf = (station) => new URL("/manifest.json", station.href).href;
+const releaseUrlOf = (station) => new URL("/version.json", station.href).href;
 
-const readManifestsCache = () => {
+// Both caches are { [file url]: what it said }
+const readSitesCache = (key) => {
   try {
-    const cached = JSON.parse(localStorage.getItem(MANIFESTS_CACHE_KEY));
+    const cached = JSON.parse(localStorage.getItem(key));
     return cached && typeof cached === "object" && !Array.isArray(cached) ? cached : {};
   } catch {
     return {}; // storage blocked or the entry is garbled: behave as if nothing was cached
+  }
+};
+
+const writeSitesCache = (key, entries) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(entries));
+  } catch {
+    // storage blocked or full: just no caching
   }
 };
 
@@ -804,7 +839,7 @@ const renderSite = (station, manifest) => {
   else station.querySelector(".station__icon").appendChild(thumb);
 };
 
-const manifestsCache = readManifestsCache();
+const manifestsCache = readSitesCache(MANIFESTS_CACHE_KEY);
 const siteManifests = new Map(siteStations.map((station) => [station, manifestsCache[manifestUrlOf(station)] || null]));
 siteManifests.forEach((manifest, station) => {
   if (manifest) renderSite(station, manifest);
@@ -827,11 +862,7 @@ const sitesLoaded = Promise.all(siteStations.map(loadSiteManifest)).then(() => {
   siteManifests.forEach((manifest, station) => {
     if (manifest) toCache[manifestUrlOf(station)] = manifest;
   });
-  try {
-    localStorage.setItem(MANIFESTS_CACHE_KEY, JSON.stringify(toCache));
-  } catch {
-    // storage blocked or full: just no caching
-  }
+  writeSitesCache(MANIFESTS_CACHE_KEY, toCache);
 });
 
 // The name and description follow the language toggle. A station still waiting for its first
@@ -842,14 +873,45 @@ document.addEventListener("langchange", () =>
   }),
 );
 
-const loadSiteRelease = (station) =>
-  fetch(new URL("/version.json", station.href).href)
-    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-    .then((release) => applyRelease(station, release))
-    .catch(() => {});
+// A station's release: undefined while it has never been heard from, null for none (no
+// /version.json, one without the fields, or a project never reached).
+const releasesCache = readSitesCache(RELEASES_CACHE_KEY);
+const siteReleases = new Map(siteStations.map((station) => [station, releasesCache[releaseUrlOf(station)]]));
+siteReleases.forEach((release, station) => {
+  if (release !== undefined) applyRelease(station, release);
+});
 
-// The sort reads names too, so it waits for the manifests as well as the releases
-Promise.all([sitesLoaded, ...siteStations.map(loadSiteRelease)]).then(refreshProjects);
+const loadSiteRelease = (station) =>
+  fetch(releaseUrlOf(station))
+    .then((res) => {
+      if (res.status === 404) return null;
+      return res.ok ? res.json() : Promise.reject(res.status);
+    })
+    .then((release) => {
+      // Only what a station uses, so the cache stays small
+      const { version = null, releaseDate = null } = release && typeof release === "object" ? release : {};
+      siteReleases.set(station, version || releaseDate ? { version, releaseDate } : null);
+    })
+    .catch(() => {
+      // Unreachable: keep what it said last time, if anything
+      if (siteReleases.get(station) === undefined) siteReleases.set(station, null);
+    })
+    .then(() => applyRelease(station, siteReleases.get(station)));
+
+const releasesLoaded = Promise.all(siteStations.map(loadSiteRelease)).then(() => {
+  const toCache = {};
+  siteReleases.forEach((release, station) => (toCache[releaseUrlOf(station)] = release));
+  writeSitesCache(RELEASES_CACHE_KEY, toCache);
+});
+
+// The sort reads names too, so it waits for the manifests as well as the releases. A returning
+// visit already knows every release (and the names it can), so it sorts at once as well.
+const sitesFetched = Promise.all([sitesLoaded, releasesLoaded]).then(refreshProjects);
+const sitesKnown = siteStations.every((station) => siteReleases.get(station) !== undefined);
+if (sitesKnown) refreshProjects();
+
+// The placeholders give way once both kinds of project are in place (see showProjects)
+Promise.all([reposShown, sitesKnown ? null : sitesFetched]).then(showProjects);
 
 // ---------------------------------------------------------------------------
 // Private projects: their repos can't be read from the browser, so a scheduled job
