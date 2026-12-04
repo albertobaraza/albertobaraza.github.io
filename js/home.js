@@ -28,24 +28,6 @@ if (homeBg && !reducedMotion && window.matchMedia("(hover: hover) and (pointer: 
 }
 
 // ---------------------------------------------------------------------------
-// Localized dates. Elements carry data-date (ISO) and data-date-label (i18n key); they are
-// re-rendered whenever the language changes.
-// ---------------------------------------------------------------------------
-const renderDates = () => {
-  const lang = window.i18n.getLang();
-  document.querySelectorAll("[data-date]").forEach((el) => {
-    const shown = new Date(el.dataset.date).toLocaleDateString(lang, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-    el.textContent = `${window.i18n.t(el.dataset.dateLabel)} ${shown}`;
-  });
-};
-
-document.addEventListener("langchange", renderDates);
-
 // Flow: one path through the hero pin, every station icon and the closing pin.
 // It draws itself as you scroll, lights each station when reached, and carries a pulse.
 // Without JS the path simply isn't drawn; the layout stands on its own.
@@ -267,8 +249,7 @@ const flow = (() => {
 // Some are written in index.html (their release comes from their own /version.json), others are
 // built from GitHub (their release is the repo's latest GitHub release). Whatever the source, a
 // release is { version, releaseDate } ("X.Y.Z", "YYYY-MM-DD") and is handled the same way: a version
-// badge on the icon, and the release date kept on the station (data-release-date) to sort by. The
-// date can also be written above the title as "Released: ...", which is switched off for now. A
+// badge on the icon, and the release date kept on the station (data-release-date) to sort by. A
 // project with no release has a release of null (a repo without GitHub releases, a failed request, a
 // /version.json without the fields) and gets neither, through the same code.
 // ---------------------------------------------------------------------------
@@ -288,7 +269,6 @@ const showProjects = () => {
 };
 setTimeout(showProjects, PLACEHOLDER_MAX_MS);
 
-const SHOW_RELEASE_DATE = false;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+[\w.+-]*$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -310,12 +290,6 @@ const applyRelease = (station, release) => {
 
   if (date) station.dataset.releaseDate = date; // what the sort reads
   else delete station.dataset.releaseDate;
-  const dateLine = SHOW_RELEASE_DATE ? station.querySelector(".station__date") : null;
-  if (dateLine && date) Object.assign(dateLine.dataset, { date, dateLabel: "label-released" });
-  else if (dateLine?.dataset.date) {
-    delete dateLine.dataset.date;
-    dateLine.textContent = "";
-  }
 };
 
 // Projects are sorted by release date, newest first, then the ones without a date, and within the
@@ -363,7 +337,6 @@ const refreshProjects = () => {
     if (!inPlace.has(station)) journeyMap.insertBefore(station, next);
     next = station;
   }
-  renderDates();
   placeLanguageCharts();
   flow.rebuild();
 };
@@ -686,9 +659,6 @@ const buildProjectStation = ({ repo, languages, release }) => {
   }
   icon.append(buildOrbit(slices), buildThumb(repo.name, color, REPO_ICON_OVERRIDES[repo.name] || repo.icon));
 
-  const date = document.createElement("span");
-  date.className = "station__date";
-
   const title = document.createElement("h2");
   title.className = "station__title";
   const arrow = document.createElement("span");
@@ -704,7 +674,7 @@ const buildProjectStation = ({ repo, languages, release }) => {
 
   const body = document.createElement("div");
   body.className = "station__body reveal";
-  body.append(date, title, desc);
+  body.append(title, desc);
 
   if (hasExtra) {
     const links = document.createElement("div");

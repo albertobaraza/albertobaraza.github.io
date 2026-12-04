@@ -535,22 +535,6 @@
   padding: 0.85rem 1.1rem;
 }
 
-/* Handwritten line above the title: the latest release date */
-.station__date {
-  display: block;
-  margin-bottom: 0.1rem;
-  font-family: var(--font-hand);
-  font-size: 1.3rem;
-  line-height: 1.1;
-  color: color-mix(in srgb, var(--node-color) 70%, var(--text));
-  rotate: -2deg;
-  transform-origin: left center;
-}
-
-.station__date:empty {
-  display: none;
-}
-
 .station__title {
   margin: 0 0 0.35rem;
   font-size: clamp(1.3rem, 3vw, 1.75rem);

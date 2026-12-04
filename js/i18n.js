@@ -44,7 +44,6 @@ const translations = {
     "proj-no-description": "No description provided.",
     "proj-languages": "Languages",
     "proj-lang-other": "Other",
-    "label-released": "Released:",
 
     "experience-title": "Experience",
     "tl-present": "Present",
@@ -167,7 +166,6 @@ const translations = {
     "proj-no-description": "Sin descripción.",
     "proj-languages": "Lenguajes",
     "proj-lang-other": "Otros",
-    "label-released": "Lanzamiento:",
 
     "experience-title": "Experiencia",
     "tl-present": "Actualidad",
