@@ -91,6 +91,15 @@ if (pipeline) {
 
   updatePipelineLayout();
 
+  // How far the beam travels (style.css, pipelineBeam): from one end of the row to the other, less
+  // its own 9px. Measured here so the beam can move by transform instead of left/top.
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      pipeline.style.setProperty("--beam-x", `${pipeline.clientWidth - 9}px`);
+      pipeline.style.setProperty("--beam-y", `${pipeline.clientHeight - 9}px`);
+    }).observe(pipeline);
+  }
+
   window.addEventListener("resize", perFrame(updatePipelineLayout));
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(updatePipelineLayout);

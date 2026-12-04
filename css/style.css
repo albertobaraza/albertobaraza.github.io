@@ -530,14 +530,14 @@ main {
     opacity: 1;
   }
   97%, 100% {
-    left: calc(100% - 9px);
+    translate: var(--beam-x, 0) 0;
     opacity: 0;
   }
 }
 
 @keyframes pipelineBeamVertical {
   0%, 3% {
-    top: 0;
+    translate: 0 0;
     opacity: 0;
   }
   8% {
@@ -547,7 +547,7 @@ main {
     opacity: 1;
   }
   97%, 100% {
-    top: calc(100% - 9px);
+    translate: 0 var(--beam-y, 0);
     opacity: 0;
   }
 }
