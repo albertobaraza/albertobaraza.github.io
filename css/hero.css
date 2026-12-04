@@ -10,7 +10,6 @@
   position: relative;
   z-index: 1;
   padding: 2.5rem 0 3.5rem;
-  --indent: clamp(0rem, 11vw, 9rem);
 }
 
 /* The glow of the hero bleeds a little past its bottom edge; make sure the sections that
@@ -72,7 +71,7 @@
 
 .hero__name {
   margin: 0;
-  font-size: clamp(3rem, 11.5vw, 7.75rem);
+  font-size: 1em; /* the stage's size (.hero__stage) */
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.05em;
@@ -96,7 +95,7 @@
 
 .hero__lede {
   max-width: 38ch;
-  margin: 1.6rem 0 0 var(--indent);
+  margin: 0 0 0 var(--intro-indent); /* follows straight on from what is above it (the greeting, or the role) */
   font-size: clamp(1.05rem, 2.2vw, 1.3rem);
   line-height: 1.55;
   color: var(--text-muted);
@@ -196,21 +195,12 @@
   height: calc(var(--avatar) * 0.72);
 }
 
-.hero--split .hero__name {
-  font-size: 1em; /* the stage's size */
-}
-
 .hero__intro {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-}
-
-/* the lede follows straight on from what is above it (the greeting, or the role) */
-.hero--split .hero__lede {
-  margin: 0 0 0 var(--intro-indent);
 }
 
 /* The note and the lede together. In the page slide this is the part of the hero that fades into the
