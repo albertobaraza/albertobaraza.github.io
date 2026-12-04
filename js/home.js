@@ -280,7 +280,9 @@ const applyRelease = (station, release) => {
 // Projects are sorted by release date, newest first, then the ones without a date, and within the
 // same date (or without one) alphabetically by name; the flow follows whatever order they end up in.
 // Called each time a batch of release data arrives, so it must be safe to repeat.
-const projectName = (station) => station.querySelector(".station__title").textContent.replace("↗", "").trim();
+// A site never heard from has no name yet: it sorts by the hostname it will show if it stays silent.
+const projectName = (station) =>
+  station.querySelector(".station__title").textContent.replace("↗", "").trim() || new URL(station.href).hostname;
 
 const compareProjects = (a, b) => {
   const da = a.dataset.releaseDate, db = b.dataset.releaseDate;
