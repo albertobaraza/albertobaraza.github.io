@@ -193,9 +193,10 @@ window.addEventListener("pageswap", (event) => {
 // Experience a swipe to the right brings Projects back: the same as tapping the other page's tag,
 // slide included. Only clearly sideways swipes count; anything more upright is the page scrolling,
 // as always, and a swipe toward the side with no page is left to the browser. A swipe does not
-// start on what a finger drags or taps by itself: the hanging tags and the motion switch, the duck's
-// corner, the career pipeline (it scrolls sideways on a phone), a link, anything else that scrolls
-// sideways, nor within reach of the screen's edges, where the system's own back gesture lives.
+// start on what a finger drags by itself: the hanging tags and the motion switch, the duck's corner,
+// the career pipeline (it scrolls sideways on a phone), anything else that scrolls sideways, nor
+// within reach of the screen's edges, where the system's own back gesture lives. A link is fine (most
+// of Projects is links): a finger that moves never follows it.
 // While the finger moves the page follows it a little, with growing resistance, and it springs back
 // if the swipe is let go short. With motion off nothing follows; a swipe still changes page. Touch
 // only: a mouse drag selects text, as it should.
@@ -214,7 +215,7 @@ window.addEventListener("pageswap", (event) => {
   const SETTLE_MS = 450; // the spring back (the CSS transition), with a little to spare
 
   const root = document.documentElement;
-  const NOT_HERE = ".hang, .motion-toggle, .peel__zone, .pipeline, a, input, textarea, select, [contenteditable]";
+  const NOT_HERE = ".hang, .motion-toggle, .peel__zone, .pipeline, input, textarea, select, [contenteditable]";
 
   // Something between the finger and the page that scrolls sideways itself
   const scrollsSideways = (el) => {
