@@ -1347,3 +1347,20 @@ html:active-view-transition .hero .reveal {
   transform: none;
   transition: none;
 }
+
+/* A finger swiping sideways between the pages (main.js): the page follows it a little, and springs
+   back if the swipe is let go short. Only the page itself moves, not the hanging nav or the Projects
+   page's dot grid behind it, as in the slide. When the swipe changes page the offset is kept, so the
+   slide carries on from where the finger left it. */
+html.is-swiping body > :is(main, .footer, .peel) {
+  translate: var(--swipe-x, 0px) 0;
+  will-change: translate;
+}
+
+html.swipe-settle body > :is(main, .footer, .peel) {
+  transition: translate 0.4s var(--spring);
+}
+
+.motion-off.swipe-settle body > :is(main, .footer, .peel) {
+  transition: none;
+}
