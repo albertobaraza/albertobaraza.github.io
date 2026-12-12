@@ -16,7 +16,7 @@ const translations = {
     "hero-hi": "Hello there!",
     "hero-title": "Data Engineer",
     "hero-lede": `
-        I spend my days wrangling data for a living, and my evenings building random stuff.
+        I spend my mornings wrangling data, and my evenings building random stuff.
       `,
 
     "about-title": "About",
@@ -137,7 +137,7 @@ const translations = {
     "hero-hi": "¡Hola!",
     "hero-title": "Ingeniero de Datos",
     "hero-lede": `
-        Me paso los días moviendo datos de un lado a otro para ganarme la vida y las noches construyendo cosas al azar.
+        Me paso las mañanas moviendo datos de un lado a otro y las tardes construyendo cosas al azar.
       `,
 
     "about-title": "Sobre mí",
