@@ -1,4 +1,5 @@
-<footer id="contact" class="footer">
+{% comment %} The footer, at the end of each page's pane. Pass the pane it is in: "projects" or "experience". {% endcomment %}
+<footer{% if include.pane == page.current %} id="contact"{% endif %} class="footer">
   <p data-i18n="footer-cta">Let's get to work.</p>
   <div class="footer__links">
     <a href="https://github.com/albertobaraza" target="_blank" rel="noopener">GitHub</a>
@@ -8,6 +9,6 @@
       <span data-i18n="coffee-short">Buy me a coffee</span>
     </a>
   </div>
-  <p class="footer__copy">© <span id="year"></span> Alberto Baraza</p>
-  <p class="footer__count" id="visit-count" hidden></p>
+  <p class="footer__copy">© <span class="footer__year"></span> Alberto Baraza</p>
+  <p class="footer__count" hidden></p>
 </footer>

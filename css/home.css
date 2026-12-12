@@ -1,9 +1,10 @@
-/* Home page only (loaded after style.css). The Experience page deliberately
+/* The Projects half only (loaded after style.css). The Experience half deliberately
    keeps the plain, structured CV look from style.css; everything expressive
-   lives here, scoped under body.home or to home-only class names. Every color
+   lives here, scoped under .home (the Projects pane) or to home-only class names. Every color
    is derived from the theme tokens, so light/dark/system all work. */
 
-.home {
+.home,
+.home-bg {
   --dot: color-mix(in srgb, var(--deco-grey) 30%, transparent);
   --track: color-mix(in srgb, var(--deco-grey) 45%, transparent);
   --glow: color-mix(in srgb, var(--accent) 70%, transparent);
@@ -784,10 +785,10 @@
 }
 
 /* Easter egg: a duck hides under the very last corner of the page (duck.js). The box is anchored to
-   the bottom-right of the document (not the window), so it is only on screen at the end of the
+   the bottom-right of the Projects half (not the window), so it is only on screen at the end of the
    page and scrolls away with it like any other part of it. Everything inside is drawn in a
    310 x 310 design box; duck.js sets --k to scale it down on narrow windows. */
-body.home {
+.home {
   position: relative;
 }
 

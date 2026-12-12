@@ -28,7 +28,7 @@
   const ITERATIONS = 8; // constraint passes per substep
   const WIND = 0.0009; // sideways acceleration per px/frame of scroll speed
   const MAX_SCROLL_SPEED = 60; // px/frame, caps the wind
-  const SLIDE_WIND = 30; // the push at the fastest moment of a page slide, as the px/frame of scroll speed it stands in for
+  const PANE_WIND = 720; // the push of the canvas sliding between the halves, per share of the window's width it moves in a frame (a full slide peaks at about 30)
   const TILT_DEADZONE = 0.07; // rad (about 4 degrees): a hand is never level, and level lets the ropes sleep at their exact rest pose
   const MAX_TILT = 0.52; // rad (30 degrees): the furthest the ropes lean, so the toggles at the edges don't swing off the screen
   const TILT_EASE = 0.075; // s: the lean covers most of the way to a new one in about this long, at any frame rate
@@ -60,9 +60,8 @@
   let pendingScroll = 0;
   let lastScrollY = window.scrollY;
   let smoothScroll = 0;
-  let slideDir = 0; // a page slide is blowing the tags: -1 to the left, 1 to the right, 0 none
-  let slideStart = 0;
-  let slideMs = 800;
+  let pendingPush = 0; // the canvas sliding sideways (panes.js), as px/frame of scroll speed: + to the right
+  let smoothPush = 0;
   let firstBuild = true;
 
   // Whether the controls may move at all. The system's "reduce motion" setting always wins; apart
@@ -131,8 +130,8 @@
       stretch: 1, // rope length now, as a multiple of its length at rest
       stretchVel: 0,
       stretchApplied: 1, // what the constraints and the drawing were last told
-      // The two page tags answer to wind exactly alike (they hang side by side and the page slide
-      // blows through both), the other controls each a little differently
+      // The two page tags answer to wind exactly alike (they hang side by side and the slide between
+      // the halves blows through both), the other controls each a little differently
       gain: el.classList.contains("hang--page") ? 1 : 0.85 + 0.3 * ((Math.sin(index * 12.9898 + 1.7) + 1) / 2),
       strand: makePath("rope"),
       twist: makePath("rope rope--twist"),
@@ -336,15 +335,11 @@
     smoothScroll += (pendingScroll - smoothScroll) * 0.3;
     pendingScroll = 0;
     if (Math.abs(smoothScroll) < 0.02) smoothScroll = 0;
-    // A page slide blows as hard as the canvas moves: nothing at the start, most in the middle, and
-    // nothing again when it has arrived
-    let slideWind = 0;
-    if (slideDir) {
-      const t = (now - slideStart) / slideMs;
-      if (t >= 1) slideDir = 0;
-      else slideWind = slideDir * SLIDE_WIND * Math.sin(Math.PI * t) ** 2;
-    }
-    const wind = clamp(smoothScroll + slideWind, -MAX_SCROLL_SPEED, MAX_SCROLL_SPEED) * WIND;
+    // The canvas sliding between the halves blows as hard as it moves, in the direction it moves
+    smoothPush += (pendingPush - smoothPush) * 0.3;
+    pendingPush = 0;
+    if (Math.abs(smoothPush) < 0.02) smoothPush = 0;
+    const wind = clamp(smoothScroll + smoothPush, -MAX_SCROLL_SPEED, MAX_SCROLL_SPEED) * WIND;
     if (wind !== 0) items.forEach(wake);
 
     accumulator += dt;
@@ -353,7 +348,7 @@
       for (const item of items) if (!item.asleep) simulate(item, wind * item.gain);
     }
 
-    let active = wind !== 0 || slideDir !== 0;
+    let active = wind !== 0;
     for (const item of items) {
       if (!item.asleep) {
         render(item);
@@ -678,6 +673,8 @@
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       pendingScroll = 0;
       smoothScroll = 0;
+      pendingPush = 0;
+      smoothPush = 0;
       tilt = 0;
       tiltTarget = 0;
       gravX = 0;
@@ -714,8 +711,7 @@
     });
     document.addEventListener("langchange", describe);
     describe();
-    // Inside the nav, not at the end of the body: the page-to-page slide (style.css) keeps the nav
-    // where it is and slides the rest, so a switch left outside it would be carried off with the page
+    // Inside the nav, with the controls it belongs to
     nav.appendChild(toggle);
   };
 
@@ -741,22 +737,15 @@
   if (!reducedMotion) makeSwitch();
   build();
 
-  // Arriving on a page slide (the head script found the note the last page left): the canvas is
-  // moving sideways, so the hanging tags catch some of the wind, in the direction it moves: arriving
-  // on Projects the canvas moves right, arriving on Experience it moves left. It starts when the
-  // slide does and lasts as long as it (--slide-time in style.css).
-  const root = document.documentElement;
-  if (root.classList.contains("slide-in")) {
-    root.classList.remove("slide-in");
-    const dir = document.body.classList.contains("home") ? 1 : -1;
-    slideMs = (parseFloat(getComputedStyle(root).getPropertyValue("--slide-time")) || 0.8) * 1000;
-    // with the transition's own start (the head script caught it)
-    (window.slideStarted || Promise.resolve()).then(() => {
-      if (isStill()) return;
-      slideDir = dir;
-      slideStart = performance.now();
-      items.forEach(wake);
-      ensureLoop();
-    });
-  }
+  // The canvas sliding between the halves (panes.js) blows through the hanging tags: it calls this
+  // every frame it moves, with how far it moved as a share of the window's width (+ to the right).
+  window.navPush = (share) => {
+    if (isStill() || !share) return;
+    pendingPush += share * PANE_WIND;
+    ensureLoop();
+  };
+  // And when it has arrived it puts the page back at its top: a jump, which is no wind
+  window.navJumped = () => {
+    lastScrollY = window.scrollY;
+  };
 })();

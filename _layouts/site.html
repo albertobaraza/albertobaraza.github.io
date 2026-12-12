@@ -1,0 +1,71 @@
+---
+# Both pages are this one document: the Projects page and the Experience page side by side, two
+# halves of one canvas (index.html and experience.html only say which half is on screen first).
+# Moving between them slides the canvas (js/panes.js), with no page load in between.
+---
+<!doctype html>
+<html lang="en" data-pane="{{ page.current }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{%- if page.current == "experience" %}
+  <title data-i18n="meta-title-experience">Alberto Baraza, Experience</title>
+  <meta name="description" data-i18n-content="meta-description-experience" content="Alberto Baraza's career as a data engineer, from BI analyst to senior: roles, what I built, and the tools I use.">
+{%- else %}
+  <title data-i18n="meta-title">Alberto Baraza</title>
+  <meta name="description" data-i18n-content="meta-description" content="Alberto Baraza, Senior Data Engineer. Clean pipelines, solid architecture, and systems that don't break.">
+{%- endif %}
+  <link rel="icon" href="https://github.com/albertobaraza.png?size=64" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <!-- The hero's handwritten note uses it above the fold: fetched now, not once the CSS is read -->
+  <link rel="preload" href="assets/fonts/caveat-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/home.css">
+  <noscript><style>
+    .reveal{opacity:1!important;transform:none!important;}
+    .pipeline__beam{display:none;}
+    @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+    @media (max-width: 600px) {
+      .pipeline{flex-direction:column-reverse;align-items:center;max-width:none;overflow-x:visible;padding:0.25rem 0;}
+      .pipeline__link{width:2px;height:28px;flex:0 0 auto;min-width:0;}
+    }
+  </style></noscript>
+{%- if page.current == "projects" %}
+  <script>
+    // About, Experience and Stack moved to their own page; keep old
+    // single-page links (e.g. /#experience, /#exp-glovo-1) working.
+    if (/^#(about|experience|stack|exp-[\w-]+)$/.test(location.hash)) {
+      location.replace("experience.html" + location.hash);
+    }
+  </script>
+{%- endif %}
+  {% include head-script.html %}
+  <script data-goatcounter="https://albertobaraza.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <!-- Fixed dot grid behind the Projects page; a second, accent-colored layer is revealed around the pointer. -->
+  <div class="home-bg" aria-hidden="true"></div>
+
+  {% include nav.html current=page.current %}
+
+  <!-- The canvas: Projects on the left, Experience on the right, as in the menu. Only the half on
+       screen is part of the page's flow; the other waits beside it (see "Two halves" in style.css). -->
+  <div class="panes">
+    <div class="pane pane--projects home{% if page.current == "projects" %} is-current{% endif %}" data-pane="projects" data-href="./" data-title-key="meta-title" data-description-key="meta-description"{% if page.current != "projects" %} inert{% endif %}>
+{% include pane-projects.html %}
+    </div>
+    <div class="pane pane--experience{% if page.current == "experience" %} is-current{% endif %}" data-pane="experience" data-href="experience.html" data-title-key="meta-title-experience" data-description-key="meta-description-experience"{% if page.current != "experience" %} inert{% endif %}>
+{% include pane-experience.html %}
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/panes.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/duck.js"></script>
+  <script src="js/experience.js"></script>
+</body>
+</html>

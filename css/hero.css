@@ -1,8 +1,8 @@
 /* Shared hero: the big name with its rings and pictures, and an intro beside it (a handwritten
    note and a lede). Used by the Projects page (home, with extra playful pieces from home.css) and
    by the Experience page. Both use the same split layout, so the name sits in exactly the same
-   place on both: that is what lets the page-to-page slide (style.css) keep the name still while
-   the rest of the page slides. Every color is derived from the theme tokens. */
+   place on both: that is what lets the slide between the two halves ("Two halves" in style.css)
+   keep the name still while the rest of the page slides. Every color is derived from the theme tokens. */
 
 /* Hero */
 
@@ -44,9 +44,8 @@
   position: absolute;
   inset: 0;
   /* Fade out at the bottom so the glow never ends in a visible edge. This mask is on the glow itself
-     and not on the box that clips it: with it on the box, the page slide (style.css) sometimes
-     showed nothing at all for the first half of the slide in Chromium. The glow only drifts a few
-     percent, so the mask may move with it. No blur filter: the gradients are already soft, and a
+     and not on the box that clips it (the old cross-page slide sometimes showed nothing at all with
+     it on the box). The glow only drifts a few percent, so the mask may move with it. No blur filter: the gradients are already soft, and a
      40px blur over the whole hero changed almost nothing you could see but cost a full-size pass. */
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
   mask-image: linear-gradient(to bottom, #000 62%, transparent);
@@ -127,8 +126,7 @@
      margin) leaves the rings, which overhang the name a little, room to show in full. */
   overflow-x: clip;
   --bleed: min(0.2em, 1.4rem); /* never more than the page's own side padding, or the stage would stick out of it */
-  /* The same room above and below: the rings are a touch taller than the stage, and the page slide
-     takes a picture of the stage cut to its box, which must not cut them. */
+  /* The same room above and below: the rings are a touch taller than the stage */
   --bleed-y: 0.1em;
   padding: var(--bleed-y) var(--bleed);
   margin: calc(var(--bleed-y) * -1) calc(var(--bleed) * -1);
@@ -137,8 +135,7 @@
 
 /* The two profile pictures, overlapping like two circles that merge, just above the name */
 /* The size of the lead profile picture: its own size, not the name's, so making the name smaller
-   doesn't shrink the faces; never too small to read as a face. On :root because the page slide
-   (style.css) uses it for the pictures' movement, and its pieces can only see what :root has. */
+   doesn't shrink the faces; never too small to read as a face. */
 :root {
   --avatar: max(4rem, min(11.1vw, 7.5rem));
 }
@@ -147,7 +144,8 @@
    always on the right, on a shared centre line. The lead one is big and in front, the other smaller
    and tucked behind it, so which one leads is only a matter of size and overlap. Projects leads
    with the GitHub picture and Experience with the LinkedIn one (the lead one is marked .is-lead);
-   in the page slide they ease apart and back together with the other one in front (style.css). The
+   in the slide between the halves they ease apart and back together with the other one in front
+   (panes.js). The
    row is as tall as the lead picture, so what is below it does not depend on which one leads. */
 .hero__avatars {
   position: relative;
@@ -203,11 +201,10 @@
   align-items: flex-start;
 }
 
-/* The note and the lede together. In the page slide this is the part of the hero that fades into the
-   other page's: everything else in the hero stays put. A named element is photographed cut to its
-   own box, and the tilted note reaches a little outside its box, so this has room all round (taken
-   back by the negative margin, so nothing moves). It is as wide as the column on both pages, so the
-   two pictures are the same size and nothing has to be stretched. */
+/* The note and the lede together. In the slide between the halves this is the part of the hero that
+   fades into the other half's: everything else in the hero stays put. The padding, taken back by
+   the negative margin, is room for the tilted note (it was needed by the old cross-page slide;
+   nothing moves with it). */
 .hero__text {
   align-self: stretch;
   padding: 0.6rem 0.75rem;
@@ -217,7 +214,7 @@
 /* The lede and, hidden in the same grid cell, the other page's lede: the cell is as tall as the
    taller of the two, on both pages. Without it a language where one page's lede wraps to a line
    more than the other's would centre the two intros differently, and the buttons below would sit
-   at different heights on the two pages (they must stay exactly still in the page slide). */
+   at different heights on the two pages (they must stay exactly still in the slide between them). */
 .hero__slot {
   display: grid;
 }
@@ -257,15 +254,15 @@
 }
 
 /* The two buttons under the lede (GitHub, LinkedIn): the same on Projects and Experience, in the
-   same place, so the page-to-page slide keeps them still. */
+   same place, so the slide between the halves keeps them still. */
 .hero__links {
   position: relative;
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.9rem 1rem;
-  /* Room all round, for the page slide's picture of this row (see .hero__text): the buttons are
-     tilted and the second sits lower than the row. The negative margin takes it back. */
+  /* Room all round (see .hero__text): the buttons are tilted and the second sits lower than the row.
+     The negative margin takes it back. */
   padding: 0.75rem 1rem 1.25rem;
   margin: calc(1.75rem - 0.75rem) -1rem -1.25rem calc(var(--intro-indent) - 1rem);
 }
@@ -377,8 +374,8 @@
 }
 
 /* The rings turn on the clock, not on when this page loaded: the head script of each page puts the
-   time (in seconds, wrapped at the common multiple of the three periods) in --orbit-t, so the
-   Experience page's rings carry on from where the Projects page's were when the page slides. */
+   time (in seconds, wrapped at the common multiple of the three periods) in --orbit-t, so both
+   halves' rings turn together and the name keeps still when the canvas slides. */
 .hero__orbit i {
   position: absolute;
   inset: 0;
