@@ -1,32 +1,8 @@
-// Home page: pointer-lit grid, the flow (pipeline) through the page and the project stations.
-// Every project is one kind of station, whether it is written in index.html or comes from GitHub,
+// Projects half: the flow (pipeline) through the page and the project stations.
+// Every project is one kind of station, whether it is written in _includes/pane-projects.html or comes from GitHub,
 // and shows its latest release. Uses `motionOff` and the helpers from main.js.
 
 const homeMain = document.querySelector(".home-main");
-
-// ---------------------------------------------------------------------------
-// Dot grid: an accent-colored layer is revealed around the pointer (CSS mask)
-// ---------------------------------------------------------------------------
-const homeBg = document.querySelector(".home-bg");
-
-// (hidden by CSS while the motion is off)
-if (homeBg && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  let px = 0;
-  let py = 0;
-  const paint = perFrame(() => {
-    homeBg.style.setProperty("--mx", `${px}px`);
-    homeBg.style.setProperty("--my", `${py}px`);
-  });
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      px = e.clientX;
-      py = e.clientY;
-      paint();
-    },
-    { passive: true }
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Flow: one path through the hero pin, every station icon and the closing pin.

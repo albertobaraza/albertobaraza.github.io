@@ -3,39 +3,9 @@
    lives here, scoped under .home (the Projects pane) or to home-only class names. Every color
    is derived from the theme tokens, so light/dark/system all work. */
 
-.home,
-.home-bg {
-  --dot: color-mix(in srgb, var(--deco-grey) 30%, transparent);
+.home {
   --track: color-mix(in srgb, var(--deco-grey) 45%, transparent);
   --glow: color-mix(in srgb, var(--accent) 70%, transparent);
-}
-
-/* Background: dot grid + accent dots revealed around the pointer */
-
-.home-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.6px);
-  background-size: 30px 30px;
-}
-
-/* Only the circle around the pointer: the box follows it with a transform (so a pointer move
-   doesn't repaint the whole window), and its dots are shifted back to stay on the page's grid. */
-.home-bg::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 400px;
-  height: 400px;
-  translate: calc(var(--mx, -400px) - 200px) calc(var(--my, -400px) - 200px);
-  background-image: radial-gradient(circle at 1px 1px, var(--accent) 1.5px, transparent 2.1px);
-  background-size: 30px 30px;
-  background-position: calc(200px - var(--mx, -400px)) calc(200px - var(--my, -400px));
-  -webkit-mask-image: radial-gradient(circle 200px at center, #000 0%, transparent 100%);
-  mask-image: radial-gradient(circle 200px at center, #000 0%, transparent 100%);
 }
 
 /* Layout */
@@ -749,13 +719,6 @@
   .station:nth-child(12n + 12) { --x: 72%; }
 }
 
-/* Touch devices have no pointer to light the grid with */
-@media (hover: none), (pointer: coarse) {
-  .home-bg::after {
-    display: none;
-  }
-}
-
 /* Motion off (html.motion-off, see style.css): nothing here moves, the duck included */
 .motion-off .station__orbit,
 .motion-off .journey__map.is-loading .station--project .station__icon,
@@ -779,7 +742,6 @@
   transition: none;
 }
 
-.motion-off .home-bg::after,
 .motion-off .flow__beam {
   display: none;
 }
