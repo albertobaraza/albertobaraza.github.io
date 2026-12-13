@@ -1,0 +1,22 @@
+# Everything local runs containerized: Jekyll with GitHub Pages' own gems (docker/Dockerfile), so the host needs no Ruby.
+# `site` is the site as you work on it, http://localhost:4000: the repo bind-mounted read-only, rebuilt on every change
+# and the open page reloaded (LiveReload on 35729). It builds into the container's /tmp, never into the repo.
+# `./scripts/run.sh build` uses the same image to write the built site into _site/ instead.
+# It runs as the host user (HOST_UID/HOST_GID, set by run.sh), so whatever it writes belongs to them, not to root.
+services:
+  site:
+    build:
+      context: docker
+    image: albertobaraza-site
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - .:/src:ro
+    ports:
+      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:35729:35729"
+    # --safe: only what GitHub Pages allows. --force_polling: file events don't cross into the container from WSL and
+    # some Docker setups, so changes are found by looking, every second or so.
+    command: >
+      jekyll serve --safe --source /src --destination /tmp/site
+      --host 0.0.0.0 --port 4000 --livereload --livereload-port 35729
+      --watch --force_polling

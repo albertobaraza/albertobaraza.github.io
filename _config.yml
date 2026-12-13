@@ -1,0 +1,6 @@
+# Only what the site needs to say; everything else is GitHub Pages' default.
+# The tooling to run it locally stays out of the published site.
+exclude:
+  - docker
+  - docker-compose.yml
+  - scripts

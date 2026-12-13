@@ -1,2 +1,5 @@
 # Editor settings stay local
 .vscode/
+
+# The site built by ./scripts/run.sh build
+_site/
