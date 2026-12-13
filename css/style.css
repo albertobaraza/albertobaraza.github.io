@@ -777,20 +777,19 @@ main {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-elevated);
-  color: var(--accent-ink);
+  color: var(--text-muted);
   font-family: var(--font);
   font-size: 0.95rem;
   cursor: pointer;
   appearance: none;
-  transition: color 0.15s ease, scale var(--press-time, 0.4s) var(--spring);
+  transition: border-color 0.15s ease, color 0.15s ease, scale var(--press-time, 0.4s) var(--spring);
 }
 
-.timeline__toggle:hover {
-  border-color: var(--accent);
-}
-
-.timeline__toggle:active {
-  color: var(--accent-ink);
+/* Pointed at, it only brightens, like the tool pills under it: no amber */
+.timeline__toggle:hover,
+.timeline__toggle:focus-visible {
+  border-color: var(--text-muted);
+  color: var(--text);
 }
 
 .timeline__chevron {
