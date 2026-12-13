@@ -467,26 +467,32 @@ const getReadableTextColor = (hex) => {
   return luminance > 0.6 ? "#1a1a1a" : "#ffffff";
 };
 
-// A project's icon: its initials on its color, swapped for the image at iconUrl once (and if) it
-// loads. dataset.icon remembers which image was asked for, so a re-render can tell whether the
-// icon actually changed.
-const buildThumb = (name, color, iconUrl) => {
+// A project's icon: its initials on its color, swapped for the image once (and if) one loads.
+// iconUrls is one URL or several, best first: one that fails (a paused app may serve only some of
+// its icons) makes way for the next. dataset.icon remembers the first, so a re-render can tell
+// whether the icon actually changed.
+const buildThumb = (name, color, iconUrls) => {
+  const urls = [].concat(iconUrls || []).filter(Boolean);
   const thumb = document.createElement("span");
   thumb.className = "station__thumb";
   thumb.style.background = color;
   thumb.style.color = getReadableTextColor(color);
   thumb.textContent = getInitials(name);
-  thumb.dataset.icon = iconUrl || "";
+  thumb.dataset.icon = urls[0] || "";
 
-  if (iconUrl) {
+  const tryNext = () => {
+    const url = urls.shift();
+    if (!url) return;
     const img = new Image();
     img.alt = "";
     img.onload = () => {
       thumb.style.background = "";
       thumb.replaceChildren(img);
     };
-    img.src = iconUrl;
-  }
+    img.onerror = tryNext;
+    img.src = url;
+  };
+  tryNext();
 
   return thumb;
 };
@@ -775,19 +781,28 @@ const localizedMember = (manifest, member) => {
   return typeof manifest[member] === "string" ? manifest[member] : "";
 };
 
-// The smallest "any"-purpose icon that is at least ICON_TARGET_PX (an SVG, sizes "any", counts as
-// big enough), else the biggest there is. src is relative to the manifest, as the spec says.
-const pickManifestIcon = (manifest, manifestUrl) => {
+// The manifest's "any"-purpose icons, best first: the smallest that is at least ICON_TARGET_PX (an
+// SVG, sizes "any", counts as big enough), then the bigger ones, then the smaller ones from the
+// biggest down. src is relative to the manifest, as the spec says.
+const pickManifestIcons = (manifest, manifestUrl) => {
   const icons = (Array.isArray(manifest.icons) ? manifest.icons : []).filter(
     (icon) => typeof icon?.src === "string" && (!icon.purpose || String(icon.purpose).split(/\s+/).includes("any")),
   );
   const sizeOf = (icon) =>
     icon.sizes === "any" ? Infinity : Math.max(0, ...String(icon.sizes || "").split(/\s+/).map((s) => parseInt(s, 10) || 0));
   const bySize = [...icons].sort((a, b) => sizeOf(a) - sizeOf(b));
-  const best = bySize.find((icon) => sizeOf(icon) >= ICON_TARGET_PX) || bySize[bySize.length - 1];
-  if (!best) return null;
-  const url = new URL(best.src, manifestUrl);
-  return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  const big = bySize.filter((icon) => sizeOf(icon) >= ICON_TARGET_PX);
+  const small = bySize.filter((icon) => sizeOf(icon) < ICON_TARGET_PX).reverse();
+  return [...big, ...small]
+    .map((icon) => {
+      try {
+        return new URL(icon.src, manifestUrl);
+      } catch {
+        return null;
+      }
+    })
+    .filter((url) => url && (url.protocol === "https:" || url.protocol === "http:"))
+    .map((url) => url.href);
 };
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -805,11 +820,12 @@ const renderSite = (station, manifest) => {
   }
   const color = station.style.getPropertyValue("--node-color").trim();
 
-  const iconUrl = station.dataset.icon || (manifest && pickManifestIcon(manifest, manifestUrlOf(station))) || "";
+  const iconUrls = station.dataset.icon ? [station.dataset.icon] : manifest ? pickManifestIcons(manifest, manifestUrlOf(station)) : [];
+  const iconUrl = iconUrls[0] || "";
   const current = station.querySelector(".station__icon > .station__thumb");
   // Rebuilding an unchanged icon would flash its initials, so only swap when it actually changed
   if (current?.dataset.icon === iconUrl && (iconUrl || current.textContent === getInitials(name))) return;
-  const thumb = buildThumb(name, HEX_COLOR.test(color) ? color : DEFAULT_THUMB_COLOR, iconUrl);
+  const thumb = buildThumb(name, HEX_COLOR.test(color) ? color : DEFAULT_THUMB_COLOR, iconUrls);
   if (current) current.replaceWith(thumb);
   else station.querySelector(".station__icon").appendChild(thumb);
 };
