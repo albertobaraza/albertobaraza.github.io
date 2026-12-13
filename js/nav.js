@@ -22,13 +22,13 @@
   const RATE = 120; // physics substeps per second
   const STEP = 1 / RATE;
   const GRAVITY = 0.12; // px per substep² (about 1700 px/s²)
-  const DAMPING = 0.9965; // share of velocity kept each substep (air drag)
+  const DAMPING = 0.995; // share of velocity kept each substep (air drag)
   const CALM_ENERGY = 0.9; // below this total speed the swing is barely visible...
   const CALM_DAMPING = 0.985; // ...so friction is much stronger and it dies out quickly
   const ITERATIONS = 8; // constraint passes per substep
-  const WIND = 0.0009; // sideways acceleration per px/frame of scroll speed
-  const MAX_SCROLL_SPEED = 60; // px/frame, caps the wind
-  const PANE_WIND = 720; // the push of the canvas sliding between the halves, per share of the window's width it moves in a frame (a full slide peaks at about 30)
+  const WIND = 0.0005; // sideways acceleration per px/frame of scroll speed (kept low: the page has plenty else moving)
+  const MAX_SCROLL_SPEED = 40; // px/frame, caps the wind
+  const PANE_WIND = 380; // the push of the canvas sliding between the halves, per share of the window's width it moves in a frame (a full slide peaks at about 16)
   const TILT_DEADZONE = 0.07; // rad (about 4 degrees): a hand is never level, and level lets the ropes sleep at their exact rest pose
   const MAX_TILT = 0.52; // rad (30 degrees): the furthest the ropes lean, so the toggles at the edges don't swing off the screen
   const TILT_EASE = 0.075; // s: the lean covers most of the way to a new one in about this long, at any frame rate
@@ -277,7 +277,7 @@
   };
 
   // a little life: every control swings gently, alternating sides, and settles
-  const sway = () => items.forEach((item, i) => kick(item, (i % 2 ? -1 : 1) * (0.5 + 0.2 * (i % 3))));
+  const sway = () => items.forEach((item, i) => kick(item, (i % 2 ? -1 : 1) * (0.3 + 0.12 * (i % 3))));
 
   // ------------------------------------------------------------------ drawing
 
