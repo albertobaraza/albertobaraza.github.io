@@ -1,0 +1,7 @@
+{%- comment -%} The tools of one role, each with its logo: tools="Python, SQL, ...". The Stack chips filter on data-tool (experience.js). {%- endcomment -%}
+{%- assign tools = include.tools | split: "," -%}
+<ul class="timeline__stack">
+{%- for t in tools -%}{%- assign name = t | strip -%}
+  <li class="tool" data-tool="{{ name }}">{% include tool-icon.html name=name %}{{ name }}</li>
+{%- endfor -%}
+</ul>

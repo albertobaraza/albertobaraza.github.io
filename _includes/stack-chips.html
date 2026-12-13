@@ -1,0 +1,8 @@
+{%- comment -%} One group of the Stack section: a bubble per tool showing only its logo; the name is its label and shows
+  on hover, focus and while it is the active filter (style.css). tools="Python, SQL, ..." {%- endcomment -%}
+{%- assign tools = include.tools | split: "," -%}
+<div class="stack__chips">
+{%- for t in tools -%}{%- assign name = t | strip -%}
+  <button type="button" class="chip" data-tool="{{ name }}">{% include tool-icon.html name=name %}<span class="chip__name">{{ name }}</span></button>
+{%- endfor -%}
+</div>

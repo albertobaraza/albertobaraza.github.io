@@ -70,7 +70,7 @@ a:hover {
 
 /* Pressed, these controls dip quickly and spring back slowly. Each one lists
    `scale var(--press-time, 0.4s) var(--spring)` in its own transition. */
-:is(.btn, .chip, .pipeline__node, .timeline__toggle, .motion-toggle, .footer__links .footer__coffee):active {
+:is(.btn, .chip, .timeline__toggle, .motion-toggle, .footer__links .footer__coffee):active {
   scale: var(--press);
   --press-time: 0.09s;
 }
@@ -420,13 +420,25 @@ main {
   margin-inline: auto;
 }
 
+/* A section's heading, clearly above the role titles and the text: the size of the Projects
+   stations' names and up, with a short amber stroke over it */
 .section__title {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--accent-ink);
-  margin: 0 0 1.75rem;
-  font-family: var(--font-mono);
+  margin: 0 0 2rem;
+  font-size: clamp(1.75rem, 4.5vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.section__title::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 4px;
+  margin-bottom: 0.85rem;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 /* About */
@@ -436,209 +448,35 @@ main {
   font-size: 1.1rem;
 }
 
-.pipeline-bleed {
+/* Timeline. The roles hang off a time rail in the left column: every company's logo sits on it, and
+   experience.js draws the rail itself (in .rail) with its length mapped to the dates, year ticks, a
+   pulse and a tag reading the date at the drawn tip. Without JS the logos and dates stand alone. */
+
+.timeline-wrap {
+  --rail-col: 140px; /* the column the logos (and the rail through them) sit at the right of */
+  --logo: 52px;
+  --track: color-mix(in srgb, var(--deco-grey) 45%, transparent);
+  --glow: color-mix(in srgb, var(--accent) 70%, transparent);
   position: relative;
-  width: 100vw;
-  margin-top: 2.25rem;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
+  padding-top: 2rem; /* room for the "now" end of the rail above the first role */
 }
-
-.pipeline {
-  position: relative;
-  display: flex;
-  align-items: center;
-  max-width: 1000px;
-  margin: 0 auto;
-  overflow-x: auto;
-  padding: 6px 1.5rem 0.25rem;
-}
-
-@media (min-width: 901px) {
-  .pipeline {
-    /* Content fits with no scrolling at this width (verified), so let overflow
-       go back to fully visible - an element can't clip one axis without also
-       clipping the other, which would cut off the annotation above the current node. */
-    overflow-x: visible;
-  }
-}
-
-.pipeline__node {
-  position: relative;
-  z-index: 1;
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-elevated);
-  padding: 0.5rem 0.85rem;
-  white-space: nowrap;
-  cursor: pointer;
-  appearance: none;
-  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, scale var(--press-time, 0.4s) var(--spring);
-}
-
-.pipeline__node:hover {
-  border-color: var(--accent);
-  color: var(--text);
-  transform: translateY(-1px);
-}
-
-.pipeline__link {
-  flex: 1 1 32px;
-  min-width: 24px;
-  height: 2px;
-  background: var(--border);
-}
-
-.pipeline__beam {
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  margin-top: -4px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 6px 2px var(--accent), 0 0 16px 4px color-mix(in srgb, var(--accent) 45%, transparent);
-  animation: pipelineBeam 5s linear infinite;
-  pointer-events: none;
-}
-
-.pipeline__hint {
-  margin: 0.6rem 0 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  font-style: italic;
-}
-
-/* It travels by transform, so it never lays the page out again (experience.js measures how far:
-   --beam-x across the row, --beam-y down the stacked layout; without JS the beam isn't shown) */
-@keyframes pipelineBeam {
-  0%, 3% {
-    translate: 0 0;
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  97%, 100% {
-    translate: var(--beam-x, 0) 0;
-    opacity: 0;
-  }
-}
-
-@keyframes pipelineBeamVertical {
-  0%, 3% {
-    translate: 0 0;
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  97%, 100% {
-    translate: 0 var(--beam-y, 0);
-    opacity: 0;
-  }
-}
-
-/* Applied by JS the moment the horizontal row would overflow, regardless of
-   viewport width - a long browser-zoom or a wide-but-short window can trigger
-   it just as easily as a narrow phone. See updatePipelineLayout in experience.js. */
-.pipeline--vertical {
-  /* Stacked, the newest role comes first, like the timeline below it. The wide row stays oldest
-     to newest, left to right. (The markup is oldest first, so this only changes how it is drawn.) */
-  flex-direction: column-reverse;
-  align-items: center;
-  max-width: none;
-  overflow-x: visible;
-  padding: 0.25rem 0;
-}
-
-.pipeline--vertical .pipeline__link {
-  width: 2px;
-  height: 28px;
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
-.pipeline--vertical .pipeline__beam {
-  top: 0;
-  left: 50%;
-  margin-top: 0;
-  margin-left: -4px;
-  animation-name: pipelineBeamVertical;
-  animation-direction: reverse; /* still travels from the oldest role towards the current one, now upwards */
-}
-
-.pipeline-annotation {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  width: 0;
-  height: 0;
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
-.pipeline-annotation__text {
-  position: absolute;
-  left: 34px;
-  bottom: 16px;
-  font-family: var(--font-hand);
-  font-size: 1.2rem;
-  line-height: 1;
-  white-space: nowrap;
-  transform: rotate(4deg);
-}
-
-.pipeline-annotation__arrow {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 30px;
-  height: 37px;
-}
-
-/* Timeline */
 
 .timeline {
+  position: relative;
+  z-index: 1;
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2.25rem;
+  gap: 2.75rem;
 }
 
 .timeline__item {
   display: grid;
-  grid-template-columns: 140px 1fr;
+  grid-template-columns: var(--rail-col) 1fr;
   gap: 1.5rem;
   transition: opacity 0.3s ease;
-}
-
-.timeline.has-filter .timeline__item {
-  opacity: 0.35;
-}
-
-.timeline.has-filter .timeline__item.is-match {
-  opacity: 1;
-}
-
-.timeline__stack mark {
-  background: none;
-  color: var(--accent-ink);
-  font-weight: 700;
 }
 
 .timeline__item.is-jumped {
@@ -655,78 +493,267 @@ main {
   }
 }
 
-.timeline__meta {
-  /* Optical alignment: the heading's line-height leaves more space above its
-     glyphs than the smaller mono date text, so the date visually sits a few
-     px higher than the heading despite both boxes sharing the same grid row
-     start. Nudge down to compensate (measured, not a guess). */
-  margin-top: 3px;
+/* The company's logo (an app-icon tile, assets/logos/companies/), a station on the rail. The thin
+   ring keeps a white tile from melting into a light page; once the drawn rail reaches it, it lights
+   up like the Projects stations. */
+.timeline__logo {
+  justify-self: end;
+  width: var(--logo);
+  height: var(--logo);
+  border-radius: 22%;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--border);
+  transition: box-shadow 0.4s ease, scale 0.4s var(--spring);
+}
+
+.timeline__item.is-lit .timeline__logo {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), 0 0 22px 4px var(--glow);
+}
+
+.timeline__item:hover .timeline__logo {
+  scale: 1.06;
+}
+
+.timeline__head {
+  margin-bottom: 1rem;
 }
 
 .timeline__period {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3rem;
+  margin: 0.3rem 0 0;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.3;
+  font-size: 0.95rem;
   color: var(--text-muted);
 }
 
-.timeline__period-arrow {
-  font-size: 1rem;
-  line-height: 1;
-  opacity: 0.6;
+/* How long it lasted, worked out from the dates (experience.js) */
+.timeline__duration {
+  color: var(--accent-ink);
+  white-space: nowrap; /* "1 yr 1 mo" moves to the next line whole, never split */
 }
 
+.timeline__duration:not(:empty)::before {
+  content: "·";
+  margin: 0 0.55em;
+  color: var(--text-muted);
+}
+
+/* The rail, drawn by experience.js */
+.rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rail__track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.rail__line,
+.rail__gap,
+.rail__glow {
+  fill: none;
+  stroke: var(--accent);
+}
+
+.rail__line {
+  stroke-width: 2.5;
+}
+
+/* Time between two roles: the rail goes on, dashed */
+.rail__gap {
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+
+.rail__glow {
+  stroke-width: 9;
+  opacity: 0.16;
+}
+
+/* A ruler down the rail: a notch per month, a longer one each January with its year */
+.rail__ticks {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1;
+}
+
+.rail__ticks--year {
+  stroke-width: 1.5;
+}
+
+.rail__ticks--lit {
+  stroke: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.rail__year {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.2s ease;
+}
+
+.rail__year.is-lit {
+  fill: var(--accent-ink);
+}
+
+/* Faded while the date tag rides past it, so the two never print over each other */
+.rail__year.is-covered {
+  opacity: 0;
+}
+
+.rail__pin {
+  fill: var(--bg);
+  stroke: var(--track);
+  stroke-width: 2;
+  transition: stroke 0.4s ease;
+}
+
+.rail__pin.is-lit {
+  stroke: var(--accent);
+}
+
+/* "Now", at the top of the rail: a dot that keeps sending out a ring */
+.rail__now {
+  fill: var(--accent);
+}
+
+.rail__ping {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: railPing 2.4s ease-out infinite;
+}
+
+@keyframes railPing {
+  0% {
+    opacity: 0.8;
+    scale: 1;
+  }
+  80%, 100% {
+    opacity: 0;
+    scale: 3;
+  }
+}
+
+/* The date at the drawn tip of the rail, left of the logos, on a short lead */
+.rail__tag {
+  position: absolute;
+  z-index: 0; /* under the roles, so the logos cover its lead */
+  top: var(--tip-y, 0);
+  left: calc(var(--rail-x, 0px) - var(--logo) / 2 - 12px);
+  translate: -100% -50%;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.rail__tag::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: calc(var(--logo) / 2 + 12px);
+  border-top: 1.5px solid var(--accent-line);
+}
+
+/* The role: as big and bold as a Projects station's name, so it stands well clear of the text */
 .timeline__body h3 {
-  margin: 0 0 0.15rem;
-  font-size: 1.05rem;
+  margin: 0 0 0.3rem;
+  font-size: clamp(1.3rem, 3vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
 .timeline__org {
-  margin: 0 0 0.6rem;
-  font-size: 0.9rem;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .timeline__body ul {
-  margin: 0 0 0.75rem;
-  padding-left: 1.1rem;
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
   color: var(--text-muted);
-  font-size: 0.92rem;
+  font-size: 1.05rem;
 }
 
 .timeline__body li {
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.45rem;
 }
 
-.timeline__stack {
+/* The tools of a role: small pills, each with the tool's logo. Outside the collapsible details, so a
+   folded role still shows them. */
+.timeline__body .timeline__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin: 0;
+  padding: 0;
+  list-style: none;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 
+.timeline__body .tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.25rem 0.7rem 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  line-height: 1.5;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.tool-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Show / hide details: a pill big enough to aim at with a thumb, not a line of small text */
 .timeline__toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  margin: 0 0 0.5rem;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--accent-dim);
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  margin: 0 0 0.85rem;
+  padding: 0.4rem 0.95rem 0.4rem 1.05rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--accent-ink);
   font-family: var(--font);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   cursor: pointer;
   appearance: none;
   transition: color 0.15s ease, scale var(--press-time, 0.4s) var(--spring);
 }
 
 .timeline__toggle:hover {
-  color: var(--accent-ink);
+  border-color: var(--accent);
 }
 
 .timeline__toggle:active {
@@ -734,8 +761,8 @@ main {
 }
 
 .timeline__chevron {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   transition: transform 0.25s ease;
 }
 
@@ -760,7 +787,8 @@ main {
 
 .timeline__badge {
   display: inline-block;
-  font-size: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
@@ -773,66 +801,325 @@ main {
 
 /* Stack */
 
+/* Stack: a pool. Each group is a big bubble drifting slowly across the section, its name on a tag at
+   the top, and its tools are small bubbles, just their logos, floating about inside it. The name of
+   a tool shows on hover or focus, and stays up while its insights are open. experience.js moves
+   them (.stack.is-live); without it, or with the motion off, they sit still where they are. The
+   pool is wider than the text column on wide screens, up to 1000px. */
+
 .stack {
+  --tool: 60px; /* a tool bubble's diameter */
+  --canvas-w: min(1000px, calc(100vw - 3rem));
+  position: relative;
+  width: var(--canvas-w);
+  margin-inline: calc((100% - var(--canvas-w)) / 2);
   display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.5rem 2rem;
+  padding-top: 1rem;
+}
+
+/* Live, the pool is a tank: a glassy rounded frame, and its edges are the walls the bubbles bounce off */
+.stack.is-live {
+  display: block;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent),
+    color-mix(in srgb, var(--bg-elevated) 45%, var(--bg));
+  box-shadow: inset 0 2px 30px rgb(0 0 0 / 0.16), 0 0 0 6px color-mix(in srgb, var(--accent) 4%, transparent);
 }
 
 .stack__group {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 1.5rem 1.5rem;
+  border-radius: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+  background:
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%),
+    color-mix(in srgb, var(--accent) 3%, var(--bg));
+  box-shadow: inset 0 0 36px color-mix(in srgb, var(--accent) 7%, transparent);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stack.is-live .stack__group {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  padding: 0;
+  border-radius: 50%;
+  will-change: transform;
+  cursor: grab;
+  /* A finger can drag a bubble by starting sideways; up and down still scrolls the page */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stack.is-live .stack__group.is-dragged {
+  z-index: 5;
+  cursor: grabbing;
+}
+
+.motion-off .stack.is-live .stack__group {
+  cursor: auto;
+}
+
+/* The gloss on a bubble */
+.stack.is-live .stack__group::before {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 20%;
+  width: 26%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, rgb(255 255 255 / 0.22), transparent 70%);
+  rotate: -28deg;
+  pointer-events: none;
+}
+
+/* Under the pointer a bubble holds still (experience.js) and lights its rim */
+.stack__group:hover,
+.stack__group:focus-within {
+  z-index: 3;
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+  box-shadow: inset 0 0 36px color-mix(in srgb, var(--accent) 10%, transparent), 0 0 28px -6px var(--glow, color-mix(in srgb, var(--accent) 50%, transparent));
 }
 
 .stack__group-label {
   margin: 0;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 999px;
+  background: var(--bg);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--text-muted);
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.stack.is-live .stack__group-label {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
 }
 
 .stack__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 15rem;
 }
 
+.stack.is-live .stack__chips {
+  position: absolute;
+  inset: 0;
+  display: block;
+  max-width: none;
+}
+
+/* A tool: a round bubble with its logo */
 .chip {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  padding: 0.4rem 0.75rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tool);
+  height: var(--tool);
+  padding: 0;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text-muted);
-  background: var(--bg-elevated);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.1), transparent 60%),
+    var(--bg-elevated);
+  box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.45), inset 0 -4px 10px rgb(0 0 0 / 0.06);
   cursor: pointer;
   appearance: none;
-  transition: border-color 0.15s ease, color 0.15s ease, opacity 0.25s ease, transform 0.15s ease, scale var(--press-time, 0.4s) var(--spring);
+  transition: border-color 0.2s ease, opacity 0.25s ease, box-shadow 0.25s ease, scale var(--press-time, 0.4s) var(--spring);
 }
 
-.chip:hover {
+.stack.is-live .chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: translate;
+}
+
+/* A tool in the hand: a little bigger, above its neighbours */
+.stack.is-live .chip.is-dragged {
+  z-index: 5;
+  scale: 1.1;
+  cursor: grabbing;
+}
+
+.chip .tool-icon {
+  width: 50%;
+  height: 50%;
+}
+
+/* The tool's name: a label that pops up under the bubble */
+.chip__name {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 4;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% -4px;
+  transition: opacity 0.18s ease, translate 0.18s ease;
+}
+
+/* Pointed at: it swells just a little, with an easy ease (no springy overshoot) */
+.chip:hover,
+.chip:focus-visible {
+  z-index: 4;
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--border));
+  scale: 1.05;
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: border-color 0.3s ease, opacity 0.25s ease, box-shadow 0.35s ease, scale 0.35s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+.chip:hover .chip__name,
+.chip:focus-visible .chip__name,
+.chip.is-open .chip__name {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* Insights: a tool's roles, opened around its bubble (experience.js), above everything in the pool */
+.insights {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.insights__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.insights__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.85;
+  /* Paints itself out from the bubble (pathLength 1, experience.js: LINE_TIME, the delays) */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: insightLine 0.6s cubic-bezier(0.4, 0, 0.2, 1) var(--delay, 0s) forwards;
+}
+
+@keyframes insightLine {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.insight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100vw - 1rem);
+  white-space: nowrap;
+  padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.55), 0 0 0 4px color-mix(in srgb, var(--accent) 7%, transparent);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto; /* the layer takes no clicks, its nodes do: one scrolls to its role */
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  /* Fades in where its line lands, as the line gets there */
+  opacity: 0;
+  animation: insightIn 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) var(--delay, 0s) forwards;
+}
+
+@keyframes insightIn {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.motion-off .insight {
+  animation: none;
+  opacity: 1;
+}
+
+.motion-off .insights__line {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+.insight:hover,
+.insight:focus-visible {
   border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-elevated));
+}
+
+.insight__logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 22%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.insight__role {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.25;
   color: var(--text);
 }
 
-.chip.is-active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--btn-primary-text);
-  font-weight: 600;
-}
-
-.stack.has-active .chip:not(.is-active) {
-  opacity: 0.5;
+.insight__meta {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-muted);
 }
 
 .stack__hint {
-  margin: 0.75rem 0 0;
-  font-size: 0.8rem;
+  margin: 1.5rem 0 0;
+  font-size: 0.9rem;
   color: var(--text-muted);
   font-style: italic;
 }
@@ -910,24 +1197,40 @@ main {
 /* Responsive */
 
 @media (max-width: 600px) {
+  /* A narrow column for the rail: the logos are smaller, and the years and the date tag run
+     upright along the rail's left (experience.js reads --rail-upright) */
+  .timeline-wrap {
+    --rail-col: 54px;
+    --logo: 40px;
+    --rail-upright: 1;
+  }
+
   .timeline__item {
-    /* Switch from grid to a float layout: a grid column reserves its width
-       for the full row height, leaving a tall empty gutter next to the
-       bullet list below. Floating the date lets it sit beside just the
-       title/company (which wrap around it) while everything after clears
-       it and spans the full width. flow-root keeps the float contained
-       within this list item instead of bleeding into the next one. */
-    display: flow-root;
+    gap: 0.9rem;
   }
 
-  .timeline__meta {
-    float: right;
-    width: 68px;
-    margin: 3px 0 0.5rem 0.75rem;
+  .rail__tag {
+    left: 7px;
+    translate: -50% -50%;
+    rotate: -90deg;
+    padding: 0.05rem 0.4rem;
+    font-size: 0.7rem;
   }
 
-  .timeline__period {
-    font-size: 0.72rem;
+  .rail__tag::after {
+    content: none;
+  }
+
+  .rail__year {
+    font-size: 11px;
+  }
+
+  .stack {
+    --tool: 48px;
+  }
+
+  .insight {
+    white-space: normal;
   }
 
   /* Narrow screens, two tiers: the toggles hang from short ropes at the far left and right, and
@@ -1035,14 +1338,6 @@ main {
   }
 }
 
-@media (max-width: 1180px) {
-  .pipeline-annotation {
-    /* Below this, the last node sits too close to the viewport edge for the
-       mirrored text to have room, regardless of font-size/offset tuning. */
-    display: none;
-  }
-}
-
 /* Theme: light (manual toggle) */
 
 :root[data-theme="light"] {
@@ -1109,13 +1404,18 @@ main {
   transform: none;
 }
 
-.motion-off .pipeline__beam {
+.motion-off .timeline__item.is-jumped {
+  animation: none;
+}
+
+/* Motion off, the rail is simply all there: no ring from "now", no pulses, no tag riding its tip */
+.motion-off .rail__ping {
   animation: none;
   opacity: 0;
 }
 
-.motion-off .timeline__item.is-jumped {
-  animation: none;
+.motion-off .rail__tag {
+  display: none;
 }
 
 /* Two halves. Both pages are one document (_layouts/site.html), two halves of one canvas: Projects

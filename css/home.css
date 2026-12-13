@@ -1,6 +1,6 @@
-/* The Projects half only (loaded after style.css). The Experience half deliberately
-   keeps the plain, structured CV look from style.css; everything expressive
-   lives here, scoped under .home (the Projects pane) or to home-only class names. Every color
+/* The Projects half only (loaded after style.css). The Experience half keeps its
+   structured CV layout in style.css (with its own time rail, the cousin of the flow
+   below); everything expressive for Projects lives here, scoped under .home (the Projects pane) or to home-only class names. Every color
    is derived from the theme tokens, so light/dark/system all work. */
 
 .home {

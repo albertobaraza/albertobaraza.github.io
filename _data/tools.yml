@@ -1,0 +1,25 @@
+# Each tool on the Experience half and the file of its logo in assets/logos/tools/.
+# A tool missing here is still listed, just without a logo.
+# Sources: gilbarbara/logos (CC0) for most; devicon (MIT) for PowerShell, SQL Server and AWS;
+# Great Expectations' own app icon; SQL is a plain database glyph drawn for this site.
+# The logos are their owners' trademarks, shown only to name the tools.
+Python: python.svg
+SQL: sql.svg
+Bash: bash.svg
+Java: java.svg
+PowerShell: powershell.svg
+Apache Spark: spark.svg
+Apache Airflow: airflow.svg
+Great Expectations: greatexpectations.png
+PostgreSQL: postgresql.svg
+Snowflake: snowflake.svg
+Redshift: redshift.svg
+DuckDB: duckdb.svg
+SQL Server: sqlserver.svg
+Docker: docker.svg
+AWS: aws.svg
+Azure: azure.svg
+GitLab CI: gitlab.svg
+GitHub Actions: githubactions.svg
+Grafana: grafana.svg
+Power BI: powerbi.svg

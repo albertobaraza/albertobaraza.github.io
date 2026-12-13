@@ -240,7 +240,7 @@
   // anything more upright is the page scrolling, as always, and a swipe toward the side with no
   // half is left to the browser (which may have its own use for it: back). A swipe does not start
   // on what a finger drags by itself: the hanging tags and the motion switch, the duck's corner,
-  // the career pipeline (it scrolls sideways on a phone), anything else that scrolls sideways, nor
+  // the Stack's bubbles, anything else that scrolls sideways, nor
   // within reach of the screen's edges, where the system's own back gesture lives. Let go far
   // enough (or flicked), the slide finishes; otherwise it goes back. With the motion off the canvas
   // does not follow the finger, and a long enough swipe swaps the halves. Touch only: a mouse drag
@@ -251,7 +251,7 @@
   const COMMIT = 0.25; // of the screen's width: a slow swipe this long changes half
   const FLICK = 0.45; // px/ms: a quick flick this fast changes half sooner...
   const FLICK_MIN = 40; // ...once it has gone this far
-  const NOT_HERE = ".hang, .motion-toggle, .peel__zone, .pipeline, input, textarea, select, [contenteditable]";
+  const NOT_HERE = ".hang, .motion-toggle, .peel__zone, .stack__group, input, textarea, select, [contenteditable]";
 
   // Something between the finger and the page that scrolls sideways itself
   const scrollsSideways = (el) => {

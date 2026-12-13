@@ -29,14 +29,6 @@ const translations = {
         and the technical roadmap.
       `,
 
-    "pl-bi": "BI Analyst",
-    "pl-analyst": "Data Analyst",
-    "pl-jr": "Jr Data Eng",
-    "pl-de1": "Data Eng I",
-    "pl-de2": "Data Eng II",
-    "pl-senior": "Senior DE",
-    "pl-annotation": "that's me now!",
-    "pl-hint": "My career, one pipeline. Click a stage to jump to it.",
 
     "proj-more-title": `More on GitHub <span class="station__arrow">↗</span>`,
     "proj-more-desc": "View my repositories and contributions on GitHub.",
@@ -47,10 +39,14 @@ const translations = {
 
     "experience-title": "Experience",
     "tl-present": "Present",
+    "tl-now": "Now",
+    "dur-yr": "{n} yr",
+    "dur-yrs": "{n} yrs",
+    "dur-mo": "{n} mo",
+    "dur-mos": "{n} mos",
     "tl-show-details": "Show details",
     "tl-hide-details": "Hide details",
 
-    "tl-nexmart-aria": "Feb 2024 – Present",
     "tl-nexmart-role": "Senior Data Engineer",
     "tl-nexmart-bullets": `
               <li>Driving core data engineering initiatives, shaping architecture, standards, and the technical roadmap</li>
@@ -59,7 +55,6 @@ const translations = {
               <li>Mentoring the junior data engineer on the team</li>
             `,
 
-    "tl-glovo2-aria": "Jan 2022 – May 2023",
     "tl-glovo2-start": "Jan 2022",
     "tl-glovo2-role": "Data Engineer II",
     "tl-glovo2-bullets": `
@@ -68,7 +63,6 @@ const translations = {
               <li>Contributed to migrating the fintech analytical domain from a monolith to a data mesh / data products architecture</li>
             `,
 
-    "tl-glovo1-aria": "Apr 2021 – Dec 2021",
     "tl-glovo1-start": "Apr 2021",
     "tl-glovo1-end": "Dec 2021",
     "tl-glovo1-role": "Data Engineer I",
@@ -77,7 +71,6 @@ const translations = {
                   <li>Collaborated with cross-functional product teams to translate business needs into scalable solutions, notably contributing to the payments analytical landscape</li>
                 `,
 
-    "tl-kimitecde-aria": "Oct 2020 – Jan 2021",
     "tl-kimitecde-end": "Jan 2021",
     "tl-kimitecde-role": "Junior Data Engineer",
     "tl-kimitecde-bullets": `
@@ -86,7 +79,6 @@ const translations = {
                   <li>Built integrations consuming REST APIs and implemented solutions with Office 365 tools (SharePoint, Power Automate)</li>
                 `,
 
-    "tl-kimitecan-aria": "Oct 2019 – Oct 2020",
     "tl-kimitecan-role": `Junior Data Analyst <span class="timeline__badge">Internship</span>`,
     "tl-kimitecan-bullets": `
                   <li>Carried out my Bachelor's thesis, applying Business Analytics to bio-sustainable techniques and the circular economy</li>
@@ -94,7 +86,6 @@ const translations = {
                   <li>Worked as SQL programmer writing custom queries using SAP B1</li>
                 `,
 
-    "tl-stuttgart-aria": "Mar 2019 – Jul 2019",
     "tl-stuttgart-role": `Business Intelligence Analyst <span class="timeline__badge">Internship</span>`,
     "tl-stuttgart-bullets": `
                   <li>Collaborated with Microsoft Germany on a data-streaming project; performed ETL from source systems into data marts</li>
@@ -108,7 +99,7 @@ const translations = {
     "stack-databases": "Databases",
     "stack-infra": "Infra &amp; Cloud",
     "stack-reporting": "Reporting &amp; Monitoring",
-    "stack-hint": "Click a tool to see where I've used it.",
+    "stack-hint": "Grab a bubble and throw it around. Point at a logo for its name, click it to see where I've used it.",
 
     "footer-cta": "Let's get to work.",
     "footer-visit": "{n} visit",
@@ -151,14 +142,6 @@ const translations = {
         estándares y la hoja de ruta técnica.
       `,
 
-    "pl-bi": "Analista BI",
-    "pl-analyst": "Analista de Datos",
-    "pl-jr": "Ing. Datos Jr",
-    "pl-de1": "Ing. Datos I",
-    "pl-de2": "Ing. Datos II",
-    "pl-senior": "Ing. Datos Sr",
-    "pl-annotation": "por aquí vamos",
-    "pl-hint": "Mi carrera, un solo pipeline. Haz clic en una etapa para ir a ella.",
 
     "proj-more-title": `Más en GitHub <span class="station__arrow">↗</span>`,
     "proj-more-desc": "Mira mis repositorios y contribuciones en GitHub.",
@@ -169,10 +152,14 @@ const translations = {
 
     "experience-title": "Experiencia",
     "tl-present": "Actualidad",
+    "tl-now": "Hoy",
+    "dur-yr": "{n} año",
+    "dur-yrs": "{n} años",
+    "dur-mo": "{n} mes",
+    "dur-mos": "{n} meses",
     "tl-show-details": "Ver detalles",
     "tl-hide-details": "Ocultar detalles",
 
-    "tl-nexmart-aria": "Feb 2024 – Actualidad",
     "tl-nexmart-role": "Ingeniero de Datos Senior",
     "tl-nexmart-bullets": `
               <li>Lidero iniciativas clave de ingeniería de datos, dando forma a la arquitectura, los estándares y la hoja de ruta técnica</li>
@@ -181,7 +168,6 @@ const translations = {
               <li>Mentorizo al ingeniero de datos junior del equipo</li>
             `,
 
-    "tl-glovo2-aria": "Ene 2022 – May 2023",
     "tl-glovo2-start": "Ene 2022",
     "tl-glovo2-role": "Ingeniero de Datos II",
     "tl-glovo2-bullets": `
@@ -190,7 +176,6 @@ const translations = {
               <li>Contribuí a migrar el dominio analítico de fintech de un monolito a una arquitectura de data mesh / data products</li>
             `,
 
-    "tl-glovo1-aria": "Abr 2021 – Dic 2021",
     "tl-glovo1-start": "Abr 2021",
     "tl-glovo1-end": "Dic 2021",
     "tl-glovo1-role": "Ingeniero de Datos I",
@@ -199,7 +184,6 @@ const translations = {
                   <li>Colaboré con equipos de producto multidisciplinares para traducir necesidades de negocio en soluciones escalables, contribuyendo notablemente al panorama analítico de pagos</li>
                 `,
 
-    "tl-kimitecde-aria": "Oct 2020 – Ene 2021",
     "tl-kimitecde-end": "Ene 2021",
     "tl-kimitecde-role": "Ingeniero de Datos Junior",
     "tl-kimitecde-bullets": `
@@ -208,7 +192,6 @@ const translations = {
                   <li>Construí integraciones consumiendo APIs REST e implementé soluciones con herramientas de Office 365 (SharePoint, Power Automate)</li>
                 `,
 
-    "tl-kimitecan-aria": "Oct 2019 – Oct 2020",
     "tl-kimitecan-role": `Analista de Datos Junior <span class="timeline__badge">Prácticas</span>`,
     "tl-kimitecan-bullets": `
                   <li>Realicé el Trabajo de Fin de Grado, aplicando Business Analytics a técnicas biosostenibles y la economía circular</li>
@@ -216,7 +199,6 @@ const translations = {
                   <li>Trabajé como programador SQL escribiendo consultas personalizadas usando SAP B1</li>
                 `,
 
-    "tl-stuttgart-aria": "Mar 2019 – Jul 2019",
     "tl-stuttgart-role": `Analista de Business Intelligence <span class="timeline__badge">Prácticas</span>`,
     "tl-stuttgart-bullets": `
                   <li>Colaboré con Microsoft Alemania en un proyecto de streaming de datos; realicé ETL desde sistemas fuente hacia data marts</li>
@@ -230,7 +212,7 @@ const translations = {
     "stack-databases": "Bases de Datos",
     "stack-infra": "Infraestructura y Cloud",
     "stack-reporting": "Reporting y Monitorización",
-    "stack-hint": "Haz clic en una herramienta para ver dónde la he usado.",
+    "stack-hint": "Agarra una burbuja y lánzala. Pasa por encima de un logo para ver su nombre y haz clic para ver dónde lo he usado.",
 
     "footer-cta": "Manos a la obra.",
     "footer-visit": "{n} visita",
