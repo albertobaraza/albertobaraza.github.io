@@ -70,7 +70,7 @@ a:hover {
 
 /* Pressed, these controls dip quickly and spring back slowly. Each one lists
    `scale var(--press-time, 0.4s) var(--spring)` in its own transition. */
-:is(.btn, .chip, .timeline__toggle, .motion-toggle, .footer__links .footer__coffee):active {
+:is(.btn, .chip, .timeline__toggle, a.tool, .motion-toggle, .footer__links .footer__coffee):active {
   scale: var(--press);
   --press-time: 0.09s;
 }
@@ -700,8 +700,8 @@ main {
   margin-bottom: 0.45rem;
 }
 
-/* The tools of a role: small pills, each with the tool's logo. Outside the collapsible details, so a
-   folded role still shows them. */
+/* The tools of a role: small pills, each with the tool's logo, linking to the tool's own site.
+   Outside the collapsible details, so a folded role still shows them. */
 .timeline__body .timeline__stack {
   display: flex;
   flex-wrap: wrap;
@@ -714,17 +714,30 @@ main {
   color: var(--text-muted);
 }
 
+.timeline__body .timeline__stack li {
+  display: flex;
+  margin: 0;
+}
+
 .timeline__body .tool {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 0;
   padding: 0.25rem 0.7rem 0.25rem 0.5rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-elevated);
+  color: inherit;
   line-height: 1.5;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, scale var(--press-time, 0.4s) var(--spring);
+}
+
+/* Pointed at, a pill only brightens: the amber stays with the dates and the rail */
+.timeline__body a.tool:hover,
+.timeline__body a.tool:focus-visible {
+  border-color: var(--text-muted);
+  color: var(--text);
 }
 
 .tool-icon {

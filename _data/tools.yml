@@ -1,25 +1,26 @@
-# Each tool on the Experience half and the file of its logo in assets/logos/tools/.
-# A tool missing here is still listed, just without a logo.
+# Each tool on the Experience half: the file of its logo in assets/logos/tools/, and its home on the web,
+# where its pill under a role links to (the tool's own site; SQL has none, so its Wikipedia article).
+# A tool missing here is still listed, just without a logo or a link.
 # Sources: gilbarbara/logos (CC0) for most; devicon (MIT) for PowerShell, SQL Server and AWS;
 # Great Expectations' own app icon; SQL is a plain database glyph drawn for this site.
 # The logos are their owners' trademarks, shown only to name the tools.
-Python: python.svg
-SQL: sql.svg
-Bash: bash.svg
-Java: java.svg
-PowerShell: powershell.svg
-Apache Spark: spark.svg
-Apache Airflow: airflow.svg
-Great Expectations: greatexpectations.png
-PostgreSQL: postgresql.svg
-Snowflake: snowflake.svg
-Redshift: redshift.svg
-DuckDB: duckdb.svg
-SQL Server: sqlserver.svg
-Docker: docker.svg
-AWS: aws.svg
-Azure: azure.svg
-GitLab CI: gitlab.svg
-GitHub Actions: githubactions.svg
-Grafana: grafana.svg
-Power BI: powerbi.svg
+Python: { logo: python.svg, url: "https://www.python.org/" }
+SQL: { logo: sql.svg, url: "https://en.wikipedia.org/wiki/SQL" }
+Bash: { logo: bash.svg, url: "https://www.gnu.org/software/bash/" }
+Java: { logo: java.svg, url: "https://dev.java/" }
+PowerShell: { logo: powershell.svg, url: "https://learn.microsoft.com/powershell/" }
+Apache Spark: { logo: spark.svg, url: "https://spark.apache.org/" }
+Apache Airflow: { logo: airflow.svg, url: "https://airflow.apache.org/" }
+Great Expectations: { logo: greatexpectations.png, url: "https://greatexpectations.io/" }
+PostgreSQL: { logo: postgresql.svg, url: "https://www.postgresql.org/" }
+Snowflake: { logo: snowflake.svg, url: "https://www.snowflake.com/" }
+Redshift: { logo: redshift.svg, url: "https://aws.amazon.com/redshift/" }
+DuckDB: { logo: duckdb.svg, url: "https://duckdb.org/" }
+SQL Server: { logo: sqlserver.svg, url: "https://www.microsoft.com/sql-server" }
+Docker: { logo: docker.svg, url: "https://www.docker.com/" }
+AWS: { logo: aws.svg, url: "https://aws.amazon.com/" }
+Azure: { logo: azure.svg, url: "https://azure.microsoft.com/" }
+GitLab CI: { logo: gitlab.svg, url: "https://docs.gitlab.com/ci/" }
+GitHub Actions: { logo: githubactions.svg, url: "https://github.com/features/actions" }
+Grafana: { logo: grafana.svg, url: "https://grafana.com/" }
+Power BI: { logo: powerbi.svg, url: "https://www.microsoft.com/power-platform/products/power-bi" }

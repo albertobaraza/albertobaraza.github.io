@@ -1,7 +1,14 @@
-{%- comment -%} The tools of one role, each with its logo: tools="Python, SQL, ...". The Stack chips filter on data-tool (experience.js). {%- endcomment -%}
+{%- comment -%} The tools of one role, each with its logo: tools="Python, SQL, ...". A pill links to the tool's own site
+  (url in _data/tools.yml; without one it is plain text). The Stack's insights find a role by data-tool (experience.js). {%- endcomment -%}
 {%- assign tools = include.tools | split: "," -%}
 <ul class="timeline__stack">
-{%- for t in tools -%}{%- assign name = t | strip -%}
-  <li class="tool" data-tool="{{ name }}">{% include tool-icon.html name=name %}{{ name }}</li>
+{%- for t in tools -%}{%- assign name = t | strip -%}{%- assign url = site.data.tools[name].url -%}
+  <li>
+    {%- if url -%}
+    <a class="tool" data-tool="{{ name }}" href="{{ url }}" target="_blank" rel="noopener">{% include tool-icon.html name=name %}{{ name }}</a>
+    {%- else -%}
+    <span class="tool" data-tool="{{ name }}">{% include tool-icon.html name=name %}{{ name }}</span>
+    {%- endif -%}
+  </li>
 {%- endfor -%}
 </ul>

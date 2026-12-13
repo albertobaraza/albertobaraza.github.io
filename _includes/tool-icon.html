@@ -1,3 +1,3 @@
-{%- comment -%} A tool's logo (file named in _data/tools.yml). Decorative: the tool's name is always written beside it. {%- endcomment -%}
-{%- assign file = site.data.tools[include.name] -%}
+{%- comment -%} A tool's logo (its `logo` file in _data/tools.yml). Decorative: the tool's name is always written beside it. {%- endcomment -%}
+{%- assign file = site.data.tools[include.name].logo -%}
 {%- if file -%}<img class="tool-icon" src="assets/logos/tools/{{ file }}" alt="" width="16" height="16" decoding="async">{%- endif -%}

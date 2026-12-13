@@ -48,9 +48,9 @@ if (visitCountEls.length && goatCounterScript) {
 
 // Umami (beside GoatCounter, _layouts/site.html) counts the pages by itself, the halves included
 // (it follows the history pushes panes.js makes, and back and forward), and these clicks as custom
-// events: which project was opened, which of my profiles, and, in Experience, which tool's roles
-// were looked at (experience.js). trackEvent does nothing when Umami isn't there (blocked, offline,
-// a local copy, or no website ID set).
+// events: which project was opened, which of my profiles, and, in Experience, which tool's site was
+// opened from a role and which tool's roles were looked at (experience.js). trackEvent does nothing
+// when Umami isn't there (blocked, offline, a local copy, or no website ID set).
 const trackEvent = (name, data) => {
   try {
     window.umami?.track?.(name, data);
@@ -67,6 +67,10 @@ document.addEventListener("click", (e) => {
   if (station) {
     const name = station.querySelector(".station__name")?.textContent.trim() || link.hostname;
     trackEvent("project", { name, to: link.hostname });
+    return;
+  }
+  if (link.matches(".tool")) {
+    trackEvent("tool-site", { tool: link.dataset.tool });
     return;
   }
   const to = /github\.com$/.test(link.hostname) ? "github"
