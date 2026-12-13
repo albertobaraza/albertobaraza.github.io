@@ -101,7 +101,7 @@ const translations = {
     "stack-reporting": "Reporting &amp; Monitoring",
     "stack-hint": "Grab a bubble and throw it around. Point at a logo for its name, click it to see where I've used it.",
 
-    "footer-cta": "Let's get to work.",
+    "footer-cta": "Let's get it started!",
     "footer-visit": "{n} visit",
     "motion-label": "Swinging buttons",
     "motion-pause": "Pause the swinging buttons",
@@ -214,7 +214,7 @@ const translations = {
     "stack-reporting": "Reporting y Monitorización",
     "stack-hint": "Agarra una burbuja y lánzala. Pasa por encima de un logo para ver su nombre y haz clic para ver dónde lo he usado.",
 
-    "footer-cta": "Manos a la obra.",
+    "footer-cta": "¡Manos a la obra!",
     "footer-visit": "{n} visita",
     "motion-label": "Botones que se balancean",
     "motion-pause": "Pausar el balanceo de los botones",
