@@ -40,6 +40,12 @@
   {% include head-script.html %}
   <script data-goatcounter="https://albertobaraza.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
+{%- if site.umami_website_id and site.umami_website_id != "" %}
+  <!-- Umami, for its dashboard (GoatCounter stays for the footer's count and the long history).
+       Only on the real domain, so a local copy counts nothing. Custom events: js/main.js, js/experience.js -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="{{ site.umami_website_id }}"
+          data-domains="albertobaraza.github.io"></script>
+{%- endif %}
 </head>
 <body>
   {% include nav.html current=page.current %}

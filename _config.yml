@@ -1,5 +1,9 @@
 # Only what the site needs to say; everything else is GitHub Pages' default.
 # The tooling to run it locally stays out of the published site.
+# Umami Cloud's website ID for this site (the tracker beside GoatCounter, _layouts/site.html).
+# Empty: no Umami script at all.
+umami_website_id: "9336b590-f8ed-4db7-b409-92e512eb76eb"
+
 exclude:
   - docker
   - docker-compose.yml

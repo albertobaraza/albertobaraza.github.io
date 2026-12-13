@@ -46,6 +46,37 @@ if (visitCountEls.length && goatCounterScript) {
   document.addEventListener("langchange", showVisits);
 }
 
+// Umami (beside GoatCounter, _layouts/site.html) counts the pages by itself, the halves included
+// (it follows the history pushes panes.js makes, and back and forward), and these clicks as custom
+// events: which project was opened, which of my profiles, and, in Experience, which tool's roles
+// were looked at (experience.js). trackEvent does nothing when Umami isn't there (blocked, offline,
+// a local copy, or no website ID set).
+const trackEvent = (name, data) => {
+  try {
+    window.umami?.track?.(name, data);
+  } catch {
+    // never let statistics break a click
+  }
+};
+
+// Links that leave the site. Bubbling, so a click a nav tag swallows (it was a drag) isn't one.
+document.addEventListener("click", (e) => {
+  const link = e.target.closest?.("a[href]");
+  if (!link || link.origin === location.origin) return;
+  const station = link.closest(".station");
+  if (station) {
+    const name = station.querySelector(".station__name")?.textContent.trim() || link.hostname;
+    trackEvent("project", { name, to: link.hostname });
+    return;
+  }
+  const to = /github\.com$/.test(link.hostname) ? "github"
+    : /linkedin\.com$/.test(link.hostname) ? "linkedin"
+    : /buymeacoffee\.com$/.test(link.hostname) ? "coffee"
+    : link.hostname;
+  const from = link.closest(".nav") ? "nav" : link.closest(".footer") ? "footer" : link.closest(".hero") ? "hero" : "page";
+  trackEvent("link", { to, from });
+});
+
 // The system asks for less motion. What actually decides whether things move is motionOff(): this,
 // or the switch by the hanging nav (nav.js), which fires "motionchange" on document when it flips.
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

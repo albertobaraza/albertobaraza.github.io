@@ -757,6 +757,7 @@ if (stackContainer) {
     const tool = group.tools.find((tl) => tl.el === chip);
     const items = rolesUsing(chip.dataset.tool);
     open = { chip, tool, group, nodes: [], sides: sides() };
+    trackEvent("tool", { tool: chip.dataset.tool, roles: items.length });
     chip.setAttribute("aria-expanded", "true");
     chip.classList.add("is-open");
     tool.pinned = true;
@@ -769,6 +770,7 @@ if (stackContainer) {
       el.className = "insight";
       el.addEventListener("click", (e) => {
         e.stopPropagation();
+        trackEvent("role", { tool: chip.dataset.tool, role: role.textContent, id: item.id });
         close();
         jumpTo(item);
       });
