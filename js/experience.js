@@ -62,6 +62,13 @@ const jumpTo = (target) => {
 // some, so every January lands where it falls and gets its year. It draws itself as you scroll, like
 // the Projects flow, and a tag at its tip reads the date there. Durations next to
 // each role's dates come from the same data-start / data-end. Without JS there is no rail at all.
+//
+// The tip is where a line 62% of the way down the window crosses the rail, so it stays put on the
+// screen while the page moves under it. No script holds it there: a phone scrolls the page without
+// waiting for scripts, so whatever a script keeps in place arrives a frame late and shakes. The tag
+// and the solid line are `position: sticky` (style.css), which the browser moves itself, in step
+// with the scroll. update() only reads where the tip is, for what can be a frame late unseen: the
+// dashes, the ruler's notches, what is lit and the date in the tag.
 // ---------------------------------------------------------------------------
 const railWrap = document.querySelector(".timeline-wrap");
 
@@ -116,18 +123,32 @@ if (railWrap && roles.length) {
   const years = make("g", "rail__years");
   const drawnPart = make("g");
   drawnPart.setAttribute("clip-path", "url(#rail-drawn)");
-  const glow = make("path", "rail__glow", drawnPart);
-  const line = make("path", "rail__line", drawnPart);
   const gaps = make("path", "rail__gap", drawnPart);
   const litTicks = make("path", "rail__ticks rail__ticks--lit", drawnPart);
   const litYearTicks = make("path", "rail__ticks rail__ticks--lit rail__ticks--year", drawnPart);
-  const endPin = make("circle", "rail__pin");
-  const ping = make("circle", "rail__ping");
-  const nowDot = make("circle", "rail__now");
+  const html = (cls, parent) => {
+    const el = document.createElement("div");
+    el.className = cls;
+    if (parent) parent.appendChild(el);
+    return el;
+  };
+  // The drawn line's solid stretches, one window each (build), over the ruler and under what
+  // sits on the line: the pin at its far end and "now" at its top
+  const solid = html("rail__solid");
+  const front = document.createElementNS(NS, "svg");
+  front.setAttribute("class", "rail");
+  front.setAttribute("focusable", "false");
+  const endPin = make("circle", "rail__pin", front);
+  const ping = make("circle", "rail__ping", front);
+  const nowDot = make("circle", "rail__now", front);
+  // The tip: it sticks to the 62% line, anywhere along its lane (the rail from end to end)
+  const lane = html("rail__lane");
+  const tip = html("rail__tip", lane);
   const tag = document.createElement("span");
   tag.className = "rail__tag";
-  tag.setAttribute("aria-hidden", "true");
-  railWrap.insertBefore(tag, svg.nextSibling);
+  tip.appendChild(tag);
+  [solid, front, lane].forEach((el) => el.setAttribute("aria-hidden", "true"));
+  svg.after(solid, front, lane);
 
   const END_EASE = 400; // px of scroll over which the tip's reference line slides to the window's bottom
   let anchors = []; // [{ y, at }] down the rail; `at` (a time) never grows as y does
@@ -136,7 +157,8 @@ if (railWrap && roles.length) {
   let railX = 0;
   let upright = false;
   let yearLabels = []; // [{ el, y }]
-  let drawnY = 0;
+  let drawnY = -1;
+  let nearEndSet = "";
 
   // Time at a height on the rail, and the height a time falls at (the first, where a stretch of
   // rail spans no time at all)
@@ -200,9 +222,34 @@ if (railWrap && roles.length) {
     const f = (n) => n.toFixed(1);
     const vertical = (parts) => parts.map(([a, b]) => `M${f(railX)} ${f(a)}V${f(b)}`).join("");
     track.setAttribute("d", vertical([[top, bottom]]));
-    line.setAttribute("d", vertical(role));
-    glow.setAttribute("d", vertical(role));
     gaps.setAttribute("d", vertical(gap));
+
+    // The solid line. Each stretch (roles back to back make one) is a window onto a line as long
+    // as itself, which hangs from the tip's line and so slides down into the window as the page
+    // scrolls: a straight line looks the same wherever it is anchored.
+    const stretches = [];
+    role.forEach(([a, b]) => {
+      const last = stretches[stretches.length - 1];
+      if (last && last[1] === a) last[1] = b;
+      else stretches.push([a, b]);
+    });
+    // One window per stretch, kept from one build to the next
+    while (solid.children.length > stretches.length) solid.lastChild.remove();
+    stretches.forEach(([a, b], i) => {
+      let stretch = solid.children[i];
+      if (!stretch) {
+        stretch = html("rail__run", solid);
+        stretch.innerHTML =
+          '<div class="rail__runway"><div class="rail__fill"><svg width="9" focusable="false">' +
+          '<path class="rail__glow"/><path class="rail__line"/></svg></div></div>';
+      }
+      const h = f(b - a);
+      stretch.style.cssText = `top:${f(a)}px;--h:${h}px`;
+      stretch.querySelector("svg").setAttribute("height", h);
+      stretch.querySelectorAll("path").forEach((path) => path.setAttribute("d", `M4.5 0V${h}`));
+    });
+    lane.style.top = `${f(top)}px`;
+    lane.style.height = `${f(bottom - top)}px`;
 
     // The ruler: a notch per month on the rail's left, longer each January, with the year beside it
     // (only where months are far enough apart to read, so a cramped stretch keeps just its years)
@@ -258,17 +305,22 @@ if (railWrap && roles.length) {
     let y = bottom;
     if (!motionOff()) {
       // As on Projects: drawn down to a line 62% of the way down the window, which slides to the
-      // window's bottom over the last stretch of the page so the end is always reached
+      // window's bottom over the last stretch of the page so the end is always reached. The line
+      // itself is CSS (--tip-line); only that last slide is fed from here.
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const nearEnd = maxScroll > 0 ? clamp((window.scrollY - (maxScroll - END_EASE)) / END_EASE, 0, 1) : 1;
-      const reference = window.innerHeight * (0.62 + 0.38 * nearEnd);
-      y = clamp(reference - railWrap.getBoundingClientRect().top, top, bottom);
+      const slide = nearEnd.toFixed(3);
+      if (slide !== nearEndSet) {
+        nearEndSet = slide;
+        solid.style.setProperty("--near-end", slide);
+        lane.style.setProperty("--near-end", slide);
+      }
+      y = clamp(tip.getBoundingClientRect().top - railWrap.getBoundingClientRect().top, top, bottom);
     }
+    if (y !== drawnY) reveal.setAttribute("height", String(y + 1000));
     drawnY = y;
-    reveal.setAttribute("height", String(y + 1000));
     roles.forEach(({ item }, i) => item.classList.toggle("is-lit", y >= anchors[1 + 2 * i].y - 1));
     endPin.classList.toggle("is-lit", y >= bottom - 1);
-    railWrap.style.setProperty("--tip-y", `${y.toFixed(1)}px`);
     const label = dateLabel(timeAt(y) - 0.001); // a role ends where the next month starts: still its last month
     if (tag.textContent !== label) tag.textContent = label;
     const reach = upright ? 34 : 13; // how close the tag may come to a year before covering it

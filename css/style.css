@@ -664,11 +664,84 @@ main {
   }
 }
 
+/* The tip of the drawn rail: where a line 62% of the way down the window crosses it (lower over
+   the page's last stretch, --near-end from experience.js, so the end is always reached). What
+   rides the tip is `position: sticky` on that line, so the browser itself keeps it there as the
+   page scrolls, in step with the scroll even on a phone; a script would trail a frame behind.
+   A phone's window is measured with its address bar away (lvh), so the line doesn't jump when the
+   bar slides in or out; and the line falls on a whole pixel, or the tag's text would be smudged
+   (what sticks is drawn once and then moved, and half a pixel of move blurs it). */
+.rail__solid,
+.rail__lane {
+  --tip-line: calc(62vh + 38vh * var(--near-end, 0));
+  position: absolute;
+  z-index: 0; /* under the roles, so the logos cover the line and the tag's lead */
+  left: 0;
+  pointer-events: none;
+}
+
+@supports (top: round(1lvh, 1px)) {
+  .rail__solid,
+  .rail__lane {
+    --tip-line: round(62lvh + 38lvh * var(--near-end, 0), 1px);
+  }
+}
+
+/* The solid line, a stretch at a time. Each stretch is a window, and behind it a line as long as
+   the window hangs from the tip's line: above the window until the tip reaches it, all in it once
+   the tip is past, on a runway twice the window's height to travel between the two. */
+.rail__solid {
+  top: 0;
+}
+
+.rail__run {
+  position: absolute;
+  left: calc(var(--rail-x, 0px) - 4.5px);
+  width: 9px; /* the glow's */
+  height: var(--h);
+  overflow: clip; /* not hidden: a scroll container would be what the line sticks to */
+}
+
+@supports not (overflow: clip) {
+  .rail__run {
+    clip-path: inset(0);
+  }
+}
+
+.rail__runway {
+  position: absolute;
+  top: calc(-1 * var(--h));
+  left: 0;
+  width: 100%;
+  height: calc(2 * var(--h));
+}
+
+.rail__fill {
+  position: sticky;
+  top: calc(var(--tip-line) - var(--h));
+  height: var(--h);
+}
+
+.rail__fill svg {
+  display: block;
+}
+
+/* The tip's lane is the rail from end to end, and the tip has no height, so it can sit anywhere
+   from one end to the other */
+.rail__lane {
+  right: 0;
+}
+
+.rail__tip {
+  position: sticky;
+  top: var(--tip-line);
+  height: 0;
+}
+
 /* The date at the drawn tip of the rail, left of the logos, on a short lead */
 .rail__tag {
   position: absolute;
-  z-index: 0; /* under the roles, so the logos cover its lead */
-  top: var(--tip-y, 0);
+  top: 0;
   left: calc(var(--rail-x, 0px) - var(--logo) / 2 - 12px);
   translate: -100% -50%;
   padding: 0.1rem 0.5rem;
@@ -1249,6 +1322,16 @@ main {
     font-size: 0.7rem;
   }
 
+  /* Upright by the way it is written, where the browser can, not by being turned: what sticks is
+     drawn once and then moved (see the tip), and text that is turned after being drawn is blurred */
+  @supports (writing-mode: sideways-lr) {
+    .rail__tag {
+      rotate: none;
+      writing-mode: sideways-lr;
+      padding: 0.4rem 0.05rem;
+    }
+  }
+
   .rail__tag::after {
     content: none;
   }
@@ -1446,7 +1529,12 @@ main {
   opacity: 0;
 }
 
-.motion-off .rail__tag {
+.motion-off .rail__fill {
+  position: relative;
+  top: var(--h);
+}
+
+.motion-off .rail__lane {
   display: none;
 }
 
