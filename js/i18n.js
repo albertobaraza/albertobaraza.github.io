@@ -236,16 +236,21 @@ const t = (key) => (translations[currentLang] && translations[currentLang][key])
 const applyTranslations = () => {
   document.documentElement.setAttribute("lang", currentLang);
 
+  // A key this file doesn't have leaves what the page already says: a browser can hold an older
+  // copy of this file than of the page, and would otherwise blank every text added since.
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.innerHTML = t(el.dataset.i18n);
+    const html = t(el.dataset.i18n);
+    if (html) el.innerHTML = html;
   });
 
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
-    el.setAttribute("aria-label", t(el.dataset.i18nAria));
+    const label = t(el.dataset.i18nAria);
+    if (label) el.setAttribute("aria-label", label);
   });
 
   document.querySelectorAll("[data-i18n-content]").forEach((el) => {
-    el.setAttribute("content", t(el.dataset.i18nContent));
+    const content = t(el.dataset.i18nContent);
+    if (content) el.setAttribute("content", content);
   });
 
   document.querySelectorAll(".lang-toggle__btn").forEach((btn) => {
