@@ -4,6 +4,9 @@
 # Sources: gilbarbara/logos (CC0) for most; devicon (MIT) for PowerShell, SQL Server and AWS;
 # Great Expectations' own app icon; SQL is a plain database glyph drawn for this site.
 # Looker's and Apache Cassandra's are gilbarbara/logos too (Cassandra's is the eye alone, without the name under it).
+# From the degree: C, C++, C#, JavaScript, HTML, CSS and MySQL are gilbarbara/logos (MySQL's dolphin in a lighter blue, to
+# show on the dark theme); Prolog is devicon's (SWI-Prolog's owl);
+# Oracle's ring is simple-icons' (CC0) in Oracle's red; Weka's bird is its own site's favicon.
 # The logos are their owners' trademarks, shown only to name the tools.
 Python: { logo: python.svg, url: "https://www.python.org/" }
 SQL: { logo: sql.svg, url: "https://en.wikipedia.org/wiki/SQL" }
@@ -27,3 +30,13 @@ Grafana: { logo: grafana.svg, url: "https://grafana.com/" }
 Power BI: { logo: powerbi.svg, url: "https://www.microsoft.com/power-platform/products/power-bi" }
 Looker: { logo: looker.svg, url: "https://cloud.google.com/looker" }
 Apache Cassandra: { logo: cassandra.svg, url: "https://cassandra.apache.org/" }
+C: { logo: c.svg, url: "https://en.wikipedia.org/wiki/C_(programming_language)" }
+C++: { logo: cpp.svg, url: "https://isocpp.org/" }
+"C#": { logo: csharp.svg, url: "https://learn.microsoft.com/dotnet/csharp/" }
+Prolog: { logo: prolog.svg, url: "https://www.swi-prolog.org/" }
+JavaScript: { logo: javascript.svg, url: "https://developer.mozilla.org/docs/Web/JavaScript" }
+HTML: { logo: html.svg, url: "https://developer.mozilla.org/docs/Web/HTML" }
+CSS: { logo: css.svg, url: "https://developer.mozilla.org/docs/Web/CSS" }
+MySQL: { logo: mysql.svg, url: "https://www.mysql.com/" }
+Oracle Database: { logo: oracle.svg, url: "https://www.oracle.com/database/" }
+Weka: { logo: weka.png, url: "https://ml.cms.waikato.ac.nz/weka/" }

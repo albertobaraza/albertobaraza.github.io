@@ -439,7 +439,7 @@ const stackContainer = document.querySelector(".stack");
 // ---------------------------------------------------------------------------
 if (stackContainer) {
   const groupEls = [...stackContainer.querySelectorAll(".stack__group")];
-  const FIT = { 1: 1, 2: 2, 3: 2.155, 4: 2.414, 5: 2.701, 6: 3, 7: 3, 8: 3.305 }; // circles of radius 1 packed in the smallest circle
+  const FIT = { 1: 1, 2: 2, 3: 2.155, 4: 2.414, 5: 2.701, 6: 3, 7: 3, 8: 3.305, 9: 3.613, 10: 3.813, 11: 3.924, 12: 4.03, 13: 4.236, 14: 4.328 }; // circles of radius 1 packed in the smallest circle
   const GROUP_GAP = 22; // px kept between two group bubbles
   const RIM = 18; // px kept between a tool and its bubble's edge
   const LABEL = 16; // px the name tag sticks out above a bubble
