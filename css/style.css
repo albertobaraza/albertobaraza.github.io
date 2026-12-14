@@ -70,7 +70,7 @@ a:hover {
 
 /* Pressed, these controls dip quickly and spring back slowly. Each one lists
    `scale var(--press-time, 0.4s) var(--spring)` in its own transition. */
-:is(.btn, .chip, .timeline__toggle, a.tool, .motion-toggle, .footer__links .footer__coffee):active {
+:is(.btn, .chip, .timeline__toggle, .timeline__proof, a.tool, .motion-toggle, .footer__links .footer__coffee):active {
   scale: var(--press);
   --press-time: 0.09s;
 }
@@ -450,10 +450,12 @@ main {
 
 /* Timeline. The roles hang off a time rail in the left column: every company's logo sits on it, and
    experience.js draws the rail itself (in .rail) with its length mapped to the dates, year ticks, a
-   pulse and a tag reading the date at the drawn tip. Without JS the logos and dates stand alone. */
+   pulse and a tag reading the date at the drawn tip. Without JS the logos and dates stand alone.
+   The studies are a second list under the roles, chained to them by the same rail. */
 
 .timeline-wrap {
   --rail-col: 140px; /* the column the logos (and the rail through them) sit at the right of */
+  --rail-gap: 1.5rem; /* between that column and the text */
   --logo: 52px;
   --track: color-mix(in srgb, var(--deco-grey) 45%, transparent);
   --glow: color-mix(in srgb, var(--accent) 70%, transparent);
@@ -475,8 +477,24 @@ main {
 .timeline__item {
   display: grid;
   grid-template-columns: var(--rail-col) 1fr;
-  gap: 1.5rem;
+  gap: var(--rail-gap);
   transition: opacity 0.3s ease;
+}
+
+/* A chapter's heading inside the timeline (Studies, after the roles): as big as the section's own,
+   but in the text's column, since the rail runs on past it. In place of the amber stroke over a
+   section's heading it gets a ring on the rail and a lead from it (experience.js), which take
+   the rail's colour once the drawn line reaches them. */
+.timeline__chapter {
+  position: relative;
+  z-index: 1;
+  margin: 4.5rem 0 2.5rem calc(var(--rail-col) + var(--rail-gap));
+  scroll-margin-top: 6rem;
+}
+
+/* Only once the rail is there (.has-rail, experience.js): without JS it keeps the stroke */
+.has-rail .timeline__chapter::before {
+  content: none;
 }
 
 .timeline__item.is-jumped {
@@ -590,6 +608,27 @@ main {
 .rail__gap {
   stroke-width: 2;
   stroke-dasharray: 5 5;
+}
+
+/* From one chapter to the next the rail measures no time: a chain of dots */
+.rail__link {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 8;
+}
+
+/* From the ring at a chapter's heading to the heading */
+.rail__lead {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5;
+  transition: stroke 0.4s ease;
+}
+
+.rail__lead.is-lit {
+  stroke: var(--accent-line);
 }
 
 .rail__glow {
@@ -793,6 +832,17 @@ main {
   margin-bottom: 0.45rem;
 }
 
+/* What a course or a certificate was about: one line, set like a role's points without the dot */
+.timeline__note {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+.timeline__item > .timeline__body > :last-child {
+  margin-bottom: 0;
+}
+
 /* The tools of a role: small pills, each with the tool's logo, linking to the tool's own site.
    Outside the collapsible details, so a folded role still shows them. */
 .timeline__body .timeline__stack {
@@ -839,8 +889,10 @@ main {
   height: 16px;
 }
 
-/* Show / hide details: a pill big enough to aim at with a thumb, not a line of small text */
-.timeline__toggle {
+/* Show / hide details: a pill big enough to aim at with a thumb, not a line of small text. A
+   study's "View certificate" (.timeline__proof, a link to the issuer's own page) is the same pill. */
+.timeline__toggle,
+.timeline__proof {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -858,9 +910,16 @@ main {
   transition: border-color 0.15s ease, color 0.15s ease, scale var(--press-time, 0.4s) var(--spring);
 }
 
+.timeline__proof,
+.timeline__proof:hover {
+  text-decoration: none;
+}
+
 /* Pointed at, it only brightens, like the tool pills under it: no amber */
 .timeline__toggle:hover,
-.timeline__toggle:focus-visible {
+.timeline__toggle:focus-visible,
+.timeline__proof:hover,
+.timeline__proof:focus-visible {
   border-color: var(--text-muted);
   color: var(--text);
 }
@@ -1306,12 +1365,14 @@ main {
      upright along the rail's left (experience.js reads --rail-upright) */
   .timeline-wrap {
     --rail-col: 54px;
+    --rail-gap: 0.9rem;
     --logo: 40px;
     --rail-upright: 1;
   }
 
-  .timeline__item {
-    gap: 0.9rem;
+  .timeline__chapter {
+    margin-top: 3.5rem;
+    margin-bottom: 2rem;
   }
 
   .rail__tag {

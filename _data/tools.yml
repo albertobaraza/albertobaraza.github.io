@@ -3,6 +3,7 @@
 # A tool missing here is still listed, just without a logo or a link.
 # Sources: gilbarbara/logos (CC0) for most; devicon (MIT) for PowerShell, SQL Server and AWS;
 # Great Expectations' own app icon; SQL is a plain database glyph drawn for this site.
+# Looker's and Apache Cassandra's are gilbarbara/logos too (Cassandra's is the eye alone, without the name under it).
 # The logos are their owners' trademarks, shown only to name the tools.
 Python: { logo: python.svg, url: "https://www.python.org/" }
 SQL: { logo: sql.svg, url: "https://en.wikipedia.org/wiki/SQL" }
@@ -24,3 +25,5 @@ GitLab CI: { logo: gitlab.svg, url: "https://docs.gitlab.com/ci/" }
 GitHub Actions: { logo: githubactions.svg, url: "https://github.com/features/actions" }
 Grafana: { logo: grafana.svg, url: "https://grafana.com/" }
 Power BI: { logo: powerbi.svg, url: "https://www.microsoft.com/power-platform/products/power-bi" }
+Looker: { logo: looker.svg, url: "https://cloud.google.com/looker" }
+Apache Cassandra: { logo: cassandra.svg, url: "https://cassandra.apache.org/" }

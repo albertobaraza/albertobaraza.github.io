@@ -63,6 +63,11 @@ const jumpTo = (target) => {
 // the Projects flow, and a tag at its tip reads the date there. Durations next to
 // each role's dates come from the same data-start / data-end. Without JS there is no rail at all.
 //
+// The timeline has chapters, each a list of its own: the roles, then the studies. The rail chains
+// them into one line. A chapter is a run of time of its own (the studies start over from their
+// latest), and between two chapters the rail goes on as a row of dots that measures no time, past a
+// pin at the next chapter's heading; over that link the tag reads the heading instead of a date.
+//
 // The tip is where a line 62% of the way down the window crosses the rail, so it stays put on the
 // screen while the page moves under it. No script holds it there: a phone scrolls the page without
 // waiting for scripts, so whatever a script keeps in place arrives a frame late and shakes. The tag
@@ -88,6 +93,7 @@ const roles = [...document.querySelectorAll(".timeline__item[data-start]")].map(
   // The last month counted in full (this month for a current role)
   last: item.dataset.end ? monthOf(item.dataset.end) : thisMonth,
   current: !item.dataset.end,
+  y: 0, // of its logo on the rail (build)
 }));
 
 // "2 yrs 11 mos", counting both the first and the last month, as LinkedIn does
@@ -106,7 +112,22 @@ const showDurations = () => {
 showDurations();
 document.addEventListener("langchange", showDurations);
 
-if (railWrap && roles.length) {
+// The rail's chapters, in the order they are on the page: each list of the timeline with what it holds
+// and, from the second on, the heading before it
+const chapters = railWrap
+  ? [...railWrap.querySelectorAll(".timeline")]
+      .map((list) => ({
+        title: list.previousElementSibling,
+        roles: roles.filter(({ item }) => list.contains(item)),
+        pin: null, // the ring on the rail at its heading (build), none for the first
+        lead: null, // from the ring to the heading
+        y: 0,
+      }))
+      .filter((chapter) => chapter.roles.length)
+  : [];
+
+if (railWrap && chapters.length) {
+  railWrap.classList.add("has-rail");
   const NS = "http://www.w3.org/2000/svg";
   const svg = railWrap.querySelector(".rail");
   const make = (tag, cls, parent = svg) => {
@@ -124,6 +145,7 @@ if (railWrap && roles.length) {
   const drawnPart = make("g");
   drawnPart.setAttribute("clip-path", "url(#rail-drawn)");
   const gaps = make("path", "rail__gap", drawnPart);
+  const links = make("path", "rail__link", drawnPart);
   const litTicks = make("path", "rail__ticks rail__ticks--lit", drawnPart);
   const litYearTicks = make("path", "rail__ticks rail__ticks--lit rail__ticks--year", drawnPart);
   const html = (cls, parent) => {
@@ -139,6 +161,10 @@ if (railWrap && roles.length) {
   front.setAttribute("class", "rail");
   front.setAttribute("focusable", "false");
   const endPin = make("circle", "rail__pin", front);
+  chapters.slice(1).forEach((chapter) => {
+    chapter.lead = make("path", "rail__lead", front);
+    chapter.pin = make("circle", "rail__pin", front);
+  });
   const ping = make("circle", "rail__ping", front);
   const nowDot = make("circle", "rail__now", front);
   // The tip: it sticks to the 62% line, anywhere along its lane (the rail from end to end)
@@ -151,7 +177,10 @@ if (railWrap && roles.length) {
   svg.after(solid, front, lane);
 
   const END_EASE = 400; // px of scroll over which the tip's reference line slides to the window's bottom
-  let anchors = []; // [{ y, at }] down the rail; `at` (a time) never grows as y does
+  // The rail from top to bottom, a stretch after another: [{ y1, y2, at1, at2, kind, title }]. A
+  // "role" or a "gap" runs back in time from at1 to at2 (never forward); a "link" between two
+  // chapters measures none and carries the heading it leads to.
+  let segments = [];
   let top = 0;
   let bottom = 0;
   let railX = 0;
@@ -160,25 +189,7 @@ if (railWrap && roles.length) {
   let drawnY = -1;
   let nearEndSet = "";
 
-  // Time at a height on the rail, and the height a time falls at (the first, where a stretch of
-  // rail spans no time at all)
-  const timeAt = (y) => {
-    if (y <= anchors[0].y) return anchors[0].at;
-    for (let i = 1; i < anchors.length; i++) {
-      const a = anchors[i - 1];
-      const b = anchors[i];
-      if (y <= b.y) return a.at + ((y - a.y) / (b.y - a.y || 1)) * (b.at - a.at);
-    }
-    return anchors[anchors.length - 1].at;
-  };
-  const yAt = (at) => {
-    for (let i = 1; i < anchors.length; i++) {
-      const a = anchors[i - 1];
-      const b = anchors[i];
-      if (a.at > b.at && at <= a.at && at >= b.at) return a.y + ((a.at - at) / (a.at - b.at)) * (b.y - a.y);
-    }
-    return null;
-  };
+  const segmentAt = (y) => segments.find((seg) => y <= seg.y2) || segments[segments.length - 1];
 
   const dateFormat = () => new Intl.DateTimeFormat(window.i18n.getLang(), { month: "short", year: "numeric" });
   let format = dateFormat();
@@ -199,36 +210,47 @@ if (railWrap && roles.length) {
     railX = Math.round(centre(roles[0].logo).x) + 0.5;
     top = Math.max(8, centre(roles[0].logo).y - 46);
 
-    // Down the rail, time only goes back: a role that overlaps the next one is cut where that begins
-    anchors = [{ y: top, at: nowAt }];
-    const role = []; // [y1, y2] stretches that are a role (or roles back to back), the rest is gaps
-    const gap = [];
+    // Down a chapter, time only goes back: a role that overlaps the next one is cut where that
+    // begins. The next chapter starts over, from when its first entry ended.
+    segments = [];
     let at = nowAt;
     let prevY = top;
-    roles.forEach(({ item, logo, start, last, current }) => {
-      const y1 = centre(logo).y;
-      const y2 = item.getBoundingClientRect().bottom - wrapRect.top;
-      const ended = Math.min(at, current ? nowAt : last + 1);
-      (at - ended > 0.5 ? gap : role).push([prevY, y1]);
-      at = ended;
-      anchors.push({ y: y1, at });
-      at = Math.min(at, start);
-      anchors.push({ y: y2, at });
-      role.push([y1, y2]);
-      prevY = y2;
+    chapters.forEach((chapter, c) => {
+      chapter.roles.forEach((role, i) => {
+        const { item, logo, start, last, current } = role;
+        const y1 = centre(logo).y;
+        const y2 = item.getBoundingClientRect().bottom - wrapRect.top;
+        const ended = current ? nowAt : last + 1;
+        if (c && !i) {
+          segments.push({ y1: prevY, y2: y1, kind: "link", title: chapter.title });
+          at = ended;
+        } else {
+          const from = at;
+          at = Math.min(at, ended);
+          segments.push({ y1: prevY, y2: y1, at1: from, at2: at, kind: from - at > 0.5 ? "gap" : "role" });
+        }
+        role.y = y1;
+        const from = at;
+        at = Math.min(at, start);
+        segments.push({ y1, y2, at1: from, at2: at, kind: "role" });
+        prevY = y2;
+      });
+      segments[segments.length - 1].last = true; // where the chapter's time runs out
     });
     bottom = prevY;
 
     const f = (n) => n.toFixed(1);
     const vertical = (parts) => parts.map(([a, b]) => `M${f(railX)} ${f(a)}V${f(b)}`).join("");
     track.setAttribute("d", vertical([[top, bottom]]));
-    gaps.setAttribute("d", vertical(gap));
+    const of = (kind) => segments.filter((seg) => seg.kind === kind).map((seg) => [seg.y1, seg.y2]);
+    gaps.setAttribute("d", vertical(of("gap")) || "M0 0");
+    links.setAttribute("d", vertical(of("link")) || "M0 0");
 
     // The solid line. Each stretch (roles back to back make one) is a window onto a line as long
     // as itself, which hangs from the tip's line and so slides down into the window as the page
     // scrolls: a straight line looks the same wherever it is anchored.
     const stretches = [];
-    role.forEach(([a, b]) => {
+    of("role").forEach(([a, b]) => {
       const last = stretches[stretches.length - 1];
       if (last && last[1] === a) last[1] = b;
       else stretches.push([a, b]);
@@ -252,36 +274,53 @@ if (railWrap && roles.length) {
     lane.style.height = `${f(bottom - top)}px`;
 
     // The ruler: a notch per month on the rail's left, longer each January, with the year beside it
-    // (only where months are far enough apart to read, so a cramped stretch keeps just its years)
+    // (only where months are far enough apart to read, so a cramped stretch keeps just its years;
+    // and where the years themselves are cramped, a long time between two entries, only those
+    // with room to be read, and none that a logo would half cover)
     const monthNotches = [];
     const yearNotches = [];
     years.replaceChildren();
     yearLabels = [];
-    const first = Math.ceil(anchors[anchors.length - 1].at);
-    for (let m = Math.floor(nowAt); m >= first; m--) {
-      const y = yAt(m);
-      if (y === null) continue;
-      const isYear = m % 12 === 0;
-      const spacing = Math.abs((yAt(m + 1) ?? y) - y);
-      if (isYear) {
-        yearNotches.push(`M${f(railX - 11)} ${f(y)}H${f(railX)}`);
-        const label = make("text", "rail__year", years);
-        label.textContent = String(m / 12);
-        if (upright) {
-          label.setAttribute("transform", `translate(7 ${f(y)}) rotate(-90)`);
-          label.setAttribute("text-anchor", "middle");
-          label.setAttribute("dominant-baseline", "central");
-        } else {
-          label.setAttribute("x", f(railX - 16));
-          label.setAttribute("y", f(y));
-          label.setAttribute("text-anchor", "end");
-          label.setAttribute("dominant-baseline", "central");
-        }
-        yearLabels.push({ el: label, y });
-      } else if (spacing >= 5) {
-        monthNotches.push(`M${f(railX - 5)} ${f(y)}H${f(railX)}`);
+    const room = upright ? 36 : 15; // px a year's label needs along the rail
+    const logoReach = upright ? 0 : roles[0].logo.getBoundingClientRect().height / 2 + 8; // upright, it stands clear of the logos
+    const behindLogo = (y) => roles.some((role) => Math.abs(y - role.y) < logoReach);
+    let lastLabel = -Infinity;
+    let latest = nowAt; // when the chapter starts
+    let notched = Infinity; // the last month notched in it: one that two stretches meet at gets one notch
+    segments.forEach((seg) => {
+      if (seg.kind === "link") {
+        notched = Infinity;
+        latest = null;
+        return;
       }
-    }
+      latest ??= seg.at1;
+      if (seg.at1 <= seg.at2) return;
+      const spacing = (seg.y2 - seg.y1) / (seg.at1 - seg.at2); // px a month
+      for (let m = Math.min(Math.floor(seg.at1), notched - 1); m >= Math.ceil(seg.at2); m--) {
+        const y = seg.y1 + (seg.at1 - m) * spacing;
+        notched = m;
+        if (m % 12 === 0) {
+          yearNotches.push(`M${f(railX - 11)} ${f(y)}H${f(railX)}`);
+          if (y - lastLabel < room || behindLogo(y)) continue;
+          lastLabel = y;
+          const label = make("text", "rail__year", years);
+          label.textContent = String(m / 12);
+          if (upright) {
+            label.setAttribute("transform", `translate(7 ${f(y)}) rotate(-90)`);
+            label.setAttribute("text-anchor", "middle");
+            label.setAttribute("dominant-baseline", "central");
+          } else {
+            label.setAttribute("x", f(railX - 16));
+            label.setAttribute("y", f(y));
+            label.setAttribute("text-anchor", "end");
+            label.setAttribute("dominant-baseline", "central");
+          }
+          yearLabels.push({ el: label, y });
+        } else if (spacing >= 5 && m + 1 <= latest) {
+          monthNotches.push(`M${f(railX - 5)} ${f(y)}H${f(railX)}`);
+        }
+      }
+    });
     ticks.setAttribute("d", monthNotches.join("") || "M0 0");
     litTicks.setAttribute("d", monthNotches.join("") || "M0 0");
     yearTicks.setAttribute("d", yearNotches.join("") || "M0 0");
@@ -295,13 +334,26 @@ if (railWrap && roles.length) {
     endPin.setAttribute("cx", f(railX));
     endPin.setAttribute("cy", f(bottom));
     endPin.setAttribute("r", "6");
+    // A chapter's heading hangs off the rail: a ring on the link that leads to it, level with the
+    // heading, and a short lead from the ring to its first letter
+    chapters.forEach((chapter, c) => {
+      if (!chapter.pin) return;
+      const box = chapter.title.getBoundingClientRect();
+      const link = segments.find((seg) => seg.title === chapter.title);
+      chapter.y = clamp(box.top - wrapRect.top + box.height / 2, link.y1 + 8, link.y2 - 8);
+      chapter.pin.setAttribute("cx", f(railX));
+      chapter.pin.setAttribute("cy", f(chapter.y));
+      chapter.pin.setAttribute("r", "6");
+      const leadEnd = box.left - wrapRect.left - 10;
+      chapter.lead.setAttribute("d", leadEnd > railX + 8 ? `M${f(railX + 6)} ${f(chapter.y)}H${f(leadEnd)}` : "M0 0");
+    });
     railWrap.style.setProperty("--rail-x", `${railX}px`);
 
     update();
   };
 
   const update = () => {
-    if (!anchors.length) return;
+    if (!segments.length) return;
     let y = bottom;
     if (!motionOff()) {
       // As on Projects: drawn down to a line 62% of the way down the window, which slides to the
@@ -319,9 +371,19 @@ if (railWrap && roles.length) {
     }
     if (y !== drawnY) reveal.setAttribute("height", String(y + 1000));
     drawnY = y;
-    roles.forEach(({ item }, i) => item.classList.toggle("is-lit", y >= anchors[1 + 2 * i].y - 1));
+    roles.forEach((role) => role.item.classList.toggle("is-lit", y >= role.y - 1));
     endPin.classList.toggle("is-lit", y >= bottom - 1);
-    const label = dateLabel(timeAt(y) - 0.001); // a role ends where the next month starts: still its last month
+    chapters.forEach((chapter) => {
+      if (!chapter.pin) return;
+      const reached = y >= chapter.y - 1;
+      chapter.pin.classList.toggle("is-lit", reached);
+      chapter.lead.classList.toggle("is-lit", reached);
+    });
+    // The tag: over a link the heading it leads to, else the date. A role ends where the next month
+    // starts, which is still its last month; but where a chapter's time runs out, the month it does.
+    const seg = segmentAt(y);
+    const at = seg.kind === "link" ? 0 : seg.at1 + ((y - seg.y1) / (seg.y2 - seg.y1 || 1)) * (seg.at2 - seg.at1) - 0.001;
+    const label = seg.kind === "link" ? seg.title.textContent.trim() : dateLabel(seg.last ? Math.max(at, seg.at2) : at);
     if (tag.textContent !== label) tag.textContent = label;
     const reach = upright ? 34 : 13; // how close the tag may come to a year before covering it
     yearLabels.forEach(({ el, y: at }) => {
@@ -346,6 +408,20 @@ if (railWrap && roles.length) {
   rebuild();
 
   document.addEventListener("motionchange", update);
+}
+
+// A link from a study to the role it was part of, or back (a.timeline__chain, in the entries' text):
+// goes there as a Stack insight does, opening the entry and pulsing it. On the wrap, because a
+// language switch writes the entries' text again.
+if (railWrap) {
+  railWrap.addEventListener("click", (e) => {
+    const link = e.target.closest("a.timeline__chain");
+    const target = link && document.getElementById(link.getAttribute("href").slice(1));
+    if (!target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    trackEvent("chain", { from: link.closest(".timeline__item").id, to: target.id });
+    jumpTo(target);
+  });
 }
 
 // The Stack pool (below): its bubbles, and the tools in them

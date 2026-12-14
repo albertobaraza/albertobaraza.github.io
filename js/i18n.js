@@ -81,7 +81,7 @@ const translations = {
 
     "tl-kimitecan-role": `Junior Data Analyst <span class="timeline__badge">Internship</span>`,
     "tl-kimitecan-bullets": `
-                  <li>Carried out my Bachelor's thesis, applying Business Analytics to bio-sustainable techniques and the circular economy</li>
+                  <li>Carried out <a class="timeline__chain" href="#edu-ual">my Bachelor's thesis</a>, applying Business Analytics to bio-sustainable techniques and the circular economy</li>
                   <li>Built Power BI dashboards for internal use and developed JDBC-based tools for data management across different DBMS platforms</li>
                   <li>Worked as SQL programmer writing custom queries using SAP B1</li>
                 `,
@@ -92,6 +92,26 @@ const translations = {
                   <li>Implemented Star and Snowflake schemas and analyzed multidimensional data with OLAP tools</li>
                   <li>Built dashboards and reports with Power BI, Power Pivot, and SQL Server Analysis Services (SSAS)</li>
                 `,
+
+    "studies-title": "Studies",
+    "edu-certificate": "View certificate",
+    "edu-ai-title": `AI Literacy <span class="timeline__badge">Course</span>`,
+    "edu-ai-note": `AI competence training under Article 4 of the EU AI Act (KI-Kompetenz), with a final exam. Taken at <a class="timeline__chain" href="#exp-nexmart">nexMart</a>.`,
+    "edu-spark-title": `Certified Associate Developer for Apache Spark 3.0 <span class="timeline__badge">Certification</span>`,
+    "edu-spark-note": "Spark's architecture and execution model, plus the DataFrame API, about three quarters of the exam: transformations, joins, aggregations, reading and writing data, UDFs and Spark SQL functions. Taken in Python.",
+    "edu-looker-title": `Looker and LookML <span class="timeline__badge">Courses</span>`,
+    "edu-looker-date": "Apr 2021",
+    "edu-looker-note": `Three courses: Getting Started with LookML, Getting Started with Looker and Building Reports in Looker. Taken at <a class="timeline__chain" href="#exp-glovo-1">Glovo</a>.`,
+    "edu-udacity-title": "Data Engineering Nanodegree",
+    "edu-udacity-note": "Data modelling in PostgreSQL and Apache Cassandra, a cloud data warehouse on Redshift, a data lake with Spark, and pipelines with Airflow.",
+    "edu-ual-title": "Bachelor's Degree in Computer Engineering",
+    "edu-ual-org": "University of Almería",
+    "edu-ual-bullets": `
+                <li>Specialisation in Information Technologies: computer networks, systems administration, security and web technologies</li>
+                <li>Bachelor's thesis, graded 10/10: Business Analytics applied to bio-sustainable techniques and the circular economy, carried out at <a class="timeline__chain" href="#exp-kimitec-analyst">Kimitec</a></li>
+                <li>Erasmus+ year at <a href="https://vistula.edu.pl/en" target="_blank" rel="noopener">Vistula University</a>, Warsaw (2017–18): databases, operating systems, web technologies and computer networks</li>
+                <li>Erasmus+ traineeship at <a class="timeline__chain" href="#exp-stuttgart">Stuttgart Media University</a> (2019): credited with honours, along with its Data Warehousing and Big Data Scenarios courses</li>
+              `,
 
     "stack-title": "Stack",
     "stack-languages": "Languages",
@@ -194,7 +214,7 @@ const translations = {
 
     "tl-kimitecan-role": `Analista de Datos Junior <span class="timeline__badge">Prácticas</span>`,
     "tl-kimitecan-bullets": `
-                  <li>Realicé el Trabajo de Fin de Grado, aplicando Business Analytics a técnicas biosostenibles y la economía circular</li>
+                  <li>Realicé <a class="timeline__chain" href="#edu-ual">el Trabajo de Fin de Grado</a>, aplicando Business Analytics a técnicas biosostenibles y la economía circular</li>
                   <li>Construí dashboards de Power BI para uso interno y desarrollé herramientas basadas en JDBC para la gestión de datos entre distintos SGBD</li>
                   <li>Trabajé como programador SQL escribiendo consultas personalizadas usando SAP B1</li>
                 `,
@@ -205,6 +225,26 @@ const translations = {
                   <li>Implementé esquemas en estrella y copo de nieve, y analicé datos multidimensionales con herramientas OLAP</li>
                   <li>Construí dashboards e informes con Power BI, Power Pivot y SQL Server Analysis Services (SSAS)</li>
                 `,
+
+    "studies-title": "Formación",
+    "edu-certificate": "Ver certificado",
+    "edu-ai-title": `Competencia en IA <span class="timeline__badge">Curso</span>`,
+    "edu-ai-note": `Formación en competencia en IA según el artículo 4 del Reglamento Europeo de IA (KI-Kompetenz), con examen final. Realizada en <a class="timeline__chain" href="#exp-nexmart">nexMart</a>.`,
+    "edu-spark-title": `Certified Associate Developer for Apache Spark 3.0 <span class="timeline__badge">Certificación</span>`,
+    "edu-spark-note": "La arquitectura y el modelo de ejecución de Spark, más la API de DataFrames, unas tres cuartas partes del examen: transformaciones, joins, agregaciones, lectura y escritura de datos, UDF y funciones de Spark SQL. En Python.",
+    "edu-looker-title": `Looker y LookML <span class="timeline__badge">Cursos</span>`,
+    "edu-looker-date": "Abr 2021",
+    "edu-looker-note": `Tres cursos: Getting Started with LookML, Getting Started with Looker y Building Reports in Looker. Realizados en <a class="timeline__chain" href="#exp-glovo-1">Glovo</a>.`,
+    "edu-udacity-title": "Data Engineering Nanodegree",
+    "edu-udacity-note": "Modelado de datos en PostgreSQL y Apache Cassandra, un data warehouse en la nube con Redshift, un data lake con Spark y pipelines con Airflow.",
+    "edu-ual-title": "Grado en Ingeniería Informática",
+    "edu-ual-org": "Universidad de Almería",
+    "edu-ual-bullets": `
+                <li>Mención en Tecnologías de la Información: redes de computadores, administración de sistemas, seguridad y tecnologías web</li>
+                <li>Trabajo de Fin de Grado, calificado con un 10: Business Analytics aplicado a técnicas biosostenibles y la economía circular, realizado en <a class="timeline__chain" href="#exp-kimitec-analyst">Kimitec</a></li>
+                <li>Año Erasmus+ en la <a href="https://vistula.edu.pl/en" target="_blank" rel="noopener">Vistula University</a> de Varsovia (2017–18): bases de datos, sistemas operativos, tecnologías web y redes de computadores</li>
+                <li>Prácticas Erasmus+ en la <a class="timeline__chain" href="#exp-stuttgart">Stuttgart Media University</a> (2019): reconocidas con Matrícula de Honor, junto con sus asignaturas de Data Warehousing y Big Data Scenarios</li>
+              `,
 
     "stack-title": "Tecnologías",
     "stack-languages": "Lenguajes",

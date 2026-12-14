@@ -35,7 +35,7 @@
   <script>
     // About, Experience and Stack moved to their own page; keep old
     // single-page links (e.g. /#experience, /#exp-glovo-1) working.
-    if (/^#(about|experience|stack|exp-[\w-]+)$/.test(location.hash)) {
+    if (/^#(about|experience|studies|stack|(exp|edu)-[\w-]+)$/.test(location.hash)) {
       location.replace("experience.html" + location.hash);
     }
   </script>

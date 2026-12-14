@@ -51,7 +51,8 @@
       <h2 class="section__title" data-i18n="experience-title">Experience</h2>
       <div class="timeline-wrap">
         <!-- The time rail (drawn by experience.js): one line through every company's logo, its length
-             mapped to the dates, drawn as you scroll with a tag reading the date at its tip -->
+             mapped to the dates, drawn as you scroll with a tag reading the date at its tip. It runs
+             on from the roles into the studies under them: two lists, one line. -->
         <svg class="rail" aria-hidden="true" focusable="false"></svg>
         <ol class="timeline">
           <li id="exp-nexmart" class="timeline__item" data-start="2024-02" data-end="">
@@ -153,7 +154,7 @@
               <div class="timeline__collapsible">
                 <div class="timeline__collapsible-inner">
                   <ul data-i18n="tl-kimitecan-bullets">
-                    <li>Carried out my Bachelor's thesis, applying Business Analytics to bio-sustainable techniques and the circular economy</li>
+                    <li>Carried out <a class="timeline__chain" href="#edu-ual">my Bachelor's thesis</a>, applying Business Analytics to bio-sustainable techniques and the circular economy</li>
                     <li>Built Power BI dashboards for internal use and developed JDBC-based tools for data management across different DBMS platforms</li>
                     <li>Worked as SQL programmer writing custom queries using SAP B1</li>
                   </ul>
@@ -188,6 +189,82 @@
             </div>
           </li>
         </ol>
+
+        <!-- The studies, chained to the roles by the rail: a chapter of its own, which starts over from
+             the latest (experience.js). A course or a certificate is one month on the rail. -->
+        <h2 id="studies" class="section__title timeline__chapter" data-i18n="studies-title">Studies</h2>
+        <ol class="timeline timeline--studies">
+          <li id="edu-ai-literacy" class="timeline__item" data-start="2025-10" data-end="2025-10">
+            <img class="timeline__logo" src="assets/logos/studies/justaddai.png" alt="" width="44" height="44" decoding="async">
+            <div class="timeline__body">
+              <div class="timeline__head">
+                <h3 data-i18n="edu-ai-title">AI Literacy <span class="timeline__badge">Course</span></h3>
+                <p class="timeline__org"><a href="https://justadd.ai" target="_blank" rel="noopener">JUST ADD AI</a></p>
+                <p class="timeline__period"><span class="timeline__range"><span>Oct 2025</span></span></p>
+              </div>
+              <p class="timeline__note" data-i18n="edu-ai-note">AI competence training under Article 4 of the EU AI Act (KI-Kompetenz), with a final exam. Taken at <a class="timeline__chain" href="#exp-nexmart">nexMart</a>.</p>
+            </div>
+          </li>
+
+          <li id="edu-spark" class="timeline__item" data-start="2023-03" data-end="2023-03">
+            <img class="timeline__logo" src="assets/logos/studies/databricks.svg" alt="" width="44" height="44" decoding="async">
+            <div class="timeline__body">
+              <div class="timeline__head">
+                <h3 data-i18n="edu-spark-title">Certified Associate Developer for Apache Spark 3.0 <span class="timeline__badge">Certification</span></h3>
+                <p class="timeline__org"><a href="https://www.databricks.com" target="_blank" rel="noopener">Databricks</a></p>
+                <p class="timeline__period"><span class="timeline__range"><span>Mar 2023</span></span></p>
+              </div>
+              <p class="timeline__note" data-i18n="edu-spark-note">Spark's architecture and execution model, plus the DataFrame API, about three quarters of the exam: transformations, joins, aggregations, reading and writing data, UDFs and Spark SQL functions. Taken in Python.</p>
+              <a class="timeline__proof" href="https://credentials.databricks.com/3f2f9346-6e0a-4d42-b409-78959562fa55" target="_blank" rel="noopener"><span data-i18n="edu-certificate">View certificate</span> <span aria-hidden="true">↗</span></a>
+              {% include role-stack.html tools="Apache Spark, Python" %}
+            </div>
+          </li>
+
+          <li id="edu-looker" class="timeline__item" data-start="2021-04" data-end="2021-04">
+            <img class="timeline__logo" src="assets/logos/studies/looker.svg" alt="" width="44" height="44" decoding="async">
+            <div class="timeline__body">
+              <div class="timeline__head">
+                <h3 data-i18n="edu-looker-title">Looker and LookML <span class="timeline__badge">Courses</span></h3>
+                <p class="timeline__org"><a href="https://cloud.google.com/looker" target="_blank" rel="noopener">Looker Training</a></p>
+                <p class="timeline__period"><span class="timeline__range"><span data-i18n="edu-looker-date">Apr 2021</span></span></p>
+              </div>
+              <p class="timeline__note" data-i18n="edu-looker-note">Three courses: Getting Started with LookML, Getting Started with Looker and Building Reports in Looker. Taken at <a class="timeline__chain" href="#exp-glovo-1">Glovo</a>.</p>
+              {% include role-stack.html tools="Looker" %}
+            </div>
+          </li>
+
+          <li id="edu-udacity" class="timeline__item" data-start="2021-03" data-end="2021-03">
+            <img class="timeline__logo" src="assets/logos/studies/udacity.svg" alt="" width="44" height="44" decoding="async">
+            <div class="timeline__body">
+              <div class="timeline__head">
+                <h3 data-i18n="edu-udacity-title">Data Engineering Nanodegree</h3>
+                <p class="timeline__org"><a href="https://www.udacity.com" target="_blank" rel="noopener">Udacity</a></p>
+                <p class="timeline__period"><span class="timeline__range"><span>Mar 2021</span></span></p>
+              </div>
+              <p class="timeline__note" data-i18n="edu-udacity-note">Data modelling in PostgreSQL and Apache Cassandra, a cloud data warehouse on Redshift, a data lake with Spark, and pipelines with Airflow.</p>
+              <a class="timeline__proof" href="https://www.udacity.com/certificate/DP2H9HAG" target="_blank" rel="noopener"><span data-i18n="edu-certificate">View certificate</span> <span aria-hidden="true">↗</span></a>
+              {% include role-stack.html tools="Python, SQL, PostgreSQL, Apache Cassandra, Redshift, AWS, Apache Spark, Apache Airflow" %}
+            </div>
+          </li>
+
+          <li id="edu-ual" class="timeline__item" data-start="2015-09" data-end="2020-11">
+            <img class="timeline__logo" src="assets/logos/studies/ual.svg" alt="" width="44" height="44" decoding="async">
+            <div class="timeline__body">
+              <div class="timeline__head">
+                <h3 data-i18n="edu-ual-title">Bachelor's Degree in Computer Engineering</h3>
+                <p class="timeline__org"><a href="https://www.ual.es" target="_blank" rel="noopener" data-i18n="edu-ual-org">University of Almería</a></p>
+                <p class="timeline__period"><span class="timeline__range"><span>Sep 2015</span> – <span>Nov 2020</span></span></p>
+              </div>
+              <ul data-i18n="edu-ual-bullets">
+                <li>Specialisation in Information Technologies: computer networks, systems administration, security and web technologies</li>
+                <li>Bachelor's thesis, graded 10/10: Business Analytics applied to bio-sustainable techniques and the circular economy, carried out at <a class="timeline__chain" href="#exp-kimitec-analyst">Kimitec</a></li>
+                <li>Erasmus+ year at <a href="https://vistula.edu.pl/en" target="_blank" rel="noopener">Vistula University</a>, Warsaw (2017–18): databases, operating systems, web technologies and computer networks</li>
+                <li>Erasmus+ traineeship at <a class="timeline__chain" href="#exp-stuttgart">Stuttgart Media University</a> (2019): credited with honours, along with its Data Warehousing and Big Data Scenarios courses</li>
+              </ul>
+              {% include role-stack.html tools="Java, SQL, Power BI, SQL Server" %}
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -212,7 +289,7 @@
         </div>
         <div class="stack__group">
           <h3 class="stack__group-label" data-i18n="stack-reporting">Reporting &amp; Monitoring</h3>
-          {% include stack-chips.html tools="Grafana, Power BI" %}
+          {% include stack-chips.html tools="Grafana, Power BI, Looker" %}
         </div>
       </div>
       <p class="stack__hint" data-i18n="stack-hint">Grab a bubble and throw it around. Point at a logo for its name, click it to see where I've used it.</p>
