@@ -331,9 +331,13 @@ if (railWrap && roles.length) {
   };
 
   const rebuild = perFrame(build);
-  window.addEventListener("scroll", perFrame(update), { passive: true });
+  const follow = perFrame(update);
+  window.addEventListener("scroll", follow, { passive: true });
+  // Anything that can move a role re-measures the rail. The window's height only moves the tip's
+  // line, which needs no measuring (and a phone resizes the window in the middle of a scroll,
+  // every time its address bar slides in or out).
   if ("ResizeObserver" in window) new ResizeObserver(rebuild).observe(railWrap);
-  window.addEventListener("resize", rebuild);
+  window.addEventListener("resize", "ResizeObserver" in window ? follow : rebuild);
   document.addEventListener("langchange", () => {
     format = dateFormat();
     rebuild();
