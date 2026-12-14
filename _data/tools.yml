@@ -7,6 +7,8 @@
 # From the degree: C, C++, C#, JavaScript, HTML, CSS and MySQL are gilbarbara/logos (MySQL's dolphin in a lighter blue, to
 # show on the dark theme); Prolog is devicon's (SWI-Prolog's owl);
 # Oracle's ring is simple-icons' (CC0) in Oracle's red; Weka's bird is its own site's favicon.
+# GitHub Actions shows GitHub's own mark (gilbarbara/logos), better known than the Actions one: on a white disc, so the
+# cat reads white on the dark theme and the mark black on the light one.
 # The logos are their owners' trademarks, shown only to name the tools.
 Python: { logo: python.svg, url: "https://www.python.org/" }
 SQL: { logo: sql.svg, url: "https://en.wikipedia.org/wiki/SQL" }
@@ -25,7 +27,7 @@ Docker: { logo: docker.svg, url: "https://www.docker.com/" }
 AWS: { logo: aws.svg, url: "https://aws.amazon.com/" }
 Azure: { logo: azure.svg, url: "https://azure.microsoft.com/" }
 GitLab CI: { logo: gitlab.svg, url: "https://docs.gitlab.com/ci/" }
-GitHub Actions: { logo: githubactions.svg, url: "https://github.com/features/actions" }
+GitHub Actions: { logo: github.svg, url: "https://github.com/features/actions" }
 Grafana: { logo: grafana.svg, url: "https://grafana.com/" }
 Power BI: { logo: powerbi.svg, url: "https://www.microsoft.com/power-platform/products/power-bi" }
 Looker: { logo: looker.svg, url: "https://cloud.google.com/looker" }
